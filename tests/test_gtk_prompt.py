@@ -79,8 +79,7 @@ class GtkPromptTests(unittest.TestCase):
             text=True,
         )
         try:
-            css = (Path(__file__).resolve().parents[1] / "src" / "ui" / "style.css").read_text()
-            child.stdin.write(json.dumps({"prompt": self.prompt(), "css": css}))
+            child.stdin.write(json.dumps(self.prompt()))
             child.stdin.close()
             deadline = time.monotonic() + 10
             window = None
@@ -90,8 +89,13 @@ class GtkPromptTests(unittest.TestCase):
                 ).stdout
                 match = re.search(r'(0x[0-9a-f]+) "BlackHill Authentication"', listing)
                 if match:
-                    window = int(match.group(1), 16)
-                    break
+                    info = subprocess.run(
+                        ["xwininfo", "-id", match.group(1)],
+                        check=True, capture_output=True, text=True,
+                    ).stdout
+                    if "Map State: IsViewable" in info:
+                        window = int(match.group(1), 16)
+                        break
                 time.sleep(0.05)
             self.assertIsNotNone(window, "GTK subprocess did not show a window")
             x11.XSetInputFocus(display, window, 1, 0)

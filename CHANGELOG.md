@@ -12,27 +12,24 @@ and the project follows [Semantic Versioning](https://semver.org/).
 ## [Unreleased] - v0.2.0
 
 ### Added
-- GTK4-based authentication dialog UI module
-- GTK main loop and channel bridge to the Polkit agent
-- AuthenticationDialog component for secure password input
-- Graphical Polkit prompts with user cancellation and terminal fallback
-- BlackHill branding and embedded logo for the GTK4 dialog
-- Experimental Python/PyGObject GTK4 prompt connected to the Rust agent
-- Experimental native Polkit listener and session connected to Python/GTK4
-- Experimental native backend queue: one active request and up to eight pending
+- Python/PyGObject GTK4 prompt with BlackHill branding and hidden password input
+- Native Rust Polkit listener and session connected to Python/GTK4
+- Native backend queue: one active request and up to eight pending
   requests, with independent cancellation and explicit overflow rejection
-- Configuration for GTK4 and GLib dependencies
+- SIGINT and SIGTERM shutdown for the native agent
 - Development guide (DEVELOPMENT.md) for GTK4 integration
 
 ### Changed
-- Updated main.rs to include UI module
-- GTK4 integration in development; package version remains 0.1.0
-- Cargo.toml organized with GTK4 dependencies
+- Python GTK4 and official Rust Polkit are the only execution path; package
+  version remains 0.1.0 and real Polkit/PAM validation is outstanding
+- The installer deploys the Rust binary, Python prompt and GTK4 assets
+
+### Removed
+- Previous Rust GTK4, terminal, zbus and Python/PyQt6 execution paths
 
 ### In Progress
-- Real-session Polkit validation: successful authorization, dialog cancellation
-  and success after two failed attempts verified; the retry limit was tested
-  with a simulated session
+- Real-session Polkit validation of the current architecture; earlier successful
+  authorization and dialog cancellation tests used the retired Rust GTK4 backend
 - Polkit-initiated cancellation in the native backend tested with simulated sessions;
   real Polkit and PAM validation remains outstanding
 - Safe cancellation remains unresolved: interrupting the helper in a real
@@ -40,7 +37,7 @@ and the project follows [Semantic Versioning](https://semver.org/).
 - Upstream [polkit-org/polkit#713](https://github.com/polkit-org/polkit/issues/713)
   reports a related cancellation failure; its proposed fix is still open and
   applicability to the local installation remains unverified
-- Real Polkit validation of the experimental Python GTK4 prompt
+- Real Polkit validation of the Python GTK4 prompt
 
 ### Planned
 - Accessibility features (keyboard navigation, screen readers)
@@ -118,27 +115,24 @@ y este proyecto sigue [Semantic Versioning](https://semver.org/lang/es/).
 ### [Sin publicar] - v0.2.0
 
 #### Añadido
-- Módulo de interfaz GTK4 para el diálogo de autenticación.
-- Bucle principal GTK y canales de comunicación con el agente Polkit.
-- Componente de diálogo para la entrada de contraseña.
-- Solicitudes gráficas de Polkit con cancelación y alternativa de terminal.
-- Estilo BlackHill y logotipo incorporado en el diálogo GTK4.
-- Diálogo GTK4 experimental en Python/PyGObject conectado al agente Rust.
-- Listener y sesión Polkit nativos experimentales conectados a Python/GTK4.
-- Cola del backend nativo experimental: una solicitud activa y hasta ocho
+- Diálogo GTK4 Python/PyGObject con estilo BlackHill y contraseña oculta.
+- Listener y sesión Polkit nativos en Rust conectados a Python/GTK4.
+- Cola del backend nativo: una solicitud activa y hasta ocho
   pendientes, con cancelación independiente y rechazo explícito al llenarse.
-- Configuración de las dependencias GTK4 y GLib.
+- Cierre del agente nativo con SIGINT y SIGTERM.
 - Guía de desarrollo para la integración GTK4 (`DEVELOPMENT.md`).
 
 #### Cambiado
-- `main.rs` incluye el módulo de interfaz.
-- La integración GTK4 está en desarrollo; la versión del paquete sigue siendo 0.1.0.
-- `Cargo.toml` incluye las dependencias GTK4.
+- Python GTK4 y Polkit oficial en Rust son la única ruta de ejecución; el
+  paquete sigue en 0.1.0 y falta la validación real de Polkit/PAM.
+- El instalador copia el binario Rust, el diálogo Python y los recursos GTK4.
+
+#### Eliminado
+- Rutas anteriores de GTK4 en Rust, terminal, zbus y Python/PyQt6.
 
 #### En progreso
-- Validación con Polkit en sesión real: autorización exitosa, cancelación desde
-  el diálogo y éxito tras dos intentos fallidos verificados; el límite se probó
-  con una sesión simulada.
+- Validación con Polkit en sesión real de la arquitectura actual; las pruebas
+  anteriores de autorización y cancelación usaron el backend Rust GTK4 retirado.
 - Cancelación iniciada por Polkit probada con sesiones simuladas en el backend
   nativo; falta validarla con Polkit y PAM reales.
 - La cancelación segura sigue pendiente: interrumpir el auxiliar en una prueba
@@ -146,7 +140,7 @@ y este proyecto sigue [Semantic Versioning](https://semver.org/lang/es/).
 - [polkit-org/polkit#713](https://github.com/polkit-org/polkit/issues/713)
   describe un fallo relacionado; su corrección propuesta sigue abierta y no se
   ha verificado si afecta a la instalación local.
-- Validación del diálogo GTK4 experimental en Python frente a Polkit real.
+- Validación del diálogo GTK4 en Python frente a Polkit real.
 
 #### Planeado
 - Accesibilidad: navegación por teclado y lectores de pantalla.

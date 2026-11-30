@@ -155,12 +155,18 @@ async fn wait_for_turn(
 pub fn run(
     runtime: &tokio::runtime::Runtime,
 ) -> Result<(), Box<dyn std::error::Error + Send + Sync>> {
-    let script = std::env::var_os("BLACKHILL_GTK_PROMPT")
-        .ok_or("BLACKHILL_GTK_PROMPT must name the absolute path to gtk_prompt.py")?;
+    let script = crate::ui::prompt_path();
     let script = std::path::Path::new(&script);
     if !script.is_absolute() || !script.is_file() {
         return Err("BLACKHILL_GTK_PROMPT must name an existing absolute file".into());
     }
+    let (mut interrupt, mut terminate) = {
+        let _guard = runtime.enter();
+        (
+            tokio::signal::unix::signal(tokio::signal::unix::SignalKind::interrupt())?,
+            tokio::signal::unix::signal(tokio::signal::unix::SignalKind::terminate())?,
+        )
+    };
     let subject = polkit::UnixSession::new_for_process_sync(
         i32::try_from(std::process::id())?,
         gio::Cancellable::NONE,
@@ -205,13 +211,15 @@ pub fn run(
         });
     });
     let _registration = listener.register(&subject, OBJECT_PATH)?;
-    println!("BlackHill Auth registered using the experimental native Polkit backend.");
+    println!("BlackHill Auth registered using the native Polkit backend.");
 
     let (shutdown_sender, shutdown_receiver) = tokio::sync::oneshot::channel();
     runtime.spawn(async move {
-        let result = tokio::signal::ctrl_c()
-            .await
-            .map_err(|error| error.to_string());
+        let result = tokio::select! {
+            signal = interrupt.recv() => signal,
+            signal = terminate.recv() => signal,
+        }
+        .ok_or_else(|| "Signal handler stopped unexpectedly".to_owned());
         let _ = shutdown_sender.send(result);
     });
     let shutdown_state = state.clone();

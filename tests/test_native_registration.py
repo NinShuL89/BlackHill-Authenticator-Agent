@@ -38,7 +38,13 @@ AUTHORITY_XML = """
 
 
 class NativeRegistrationTest(unittest.TestCase):
-    def test_registration_and_shutdown_on_private_bus(self):
+    def test_registration_and_sigint_shutdown_on_private_bus(self):
+        self.check_registration_and_shutdown(signal.SIGINT)
+
+    def test_registration_and_sigterm_shutdown_on_private_bus(self):
+        self.check_registration_and_shutdown(signal.SIGTERM)
+
+    def check_registration_and_shutdown(self, shutdown_signal):
         project = Path(__file__).resolve().parents[1]
         binary = project / "target/debug/blackhill-authenticator-agent"
         self.assertTrue(binary.is_file(), "Build the Rust binary before running this test")
@@ -125,8 +131,6 @@ class NativeRegistrationTest(unittest.TestCase):
                 environment = os.environ.copy()
                 environment.update({
                     "DBUS_SYSTEM_BUS_ADDRESS": address,
-                    "BLACKHILL_POLKIT_BACKEND": "native",
-                    "BLACKHILL_UI": "python-gtk4",
                     "BLACKHILL_GTK_PROMPT": str(project / "blackhill_auth/gtk_prompt.py"),
                 })
                 agent = subprocess.Popen(
@@ -139,7 +143,7 @@ class NativeRegistrationTest(unittest.TestCase):
                     nonlocal signalled
                     if rejection and not signalled:
                         signalled = True
-                        agent.send_signal(signal.SIGINT)
+                        agent.send_signal(shutdown_signal)
                     if agent.poll() is not None:
                         loop.quit()
                         return GLib.SOURCE_REMOVE
@@ -159,7 +163,7 @@ class NativeRegistrationTest(unittest.TestCase):
                 self.assertIsNotNone(agent.poll(), "Agent did not stop in time")
                 stdout, stderr = agent.communicate()
                 self.assertEqual(agent.returncode, 0, stderr)
-                self.assertIn("registered using the experimental native Polkit backend", stdout)
+                self.assertIn("registered using the native Polkit backend", stdout)
                 self.assertIn("UnregisterAuthenticationAgent", methods)
                 self.assertEqual(len(rejection), 1)
                 self.assertIn("No supported Polkit identity", rejection[0])

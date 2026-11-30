@@ -97,7 +97,7 @@ cargo test --all
 cargo test
 
 # Prueba del diálogo GTK con pantalla virtual
-xvfb-run -a cargo test ui::authentication_dialog::tests::prompt_visibility_and_response -- --ignored
+xvfb-run -a /usr/bin/python3 -m unittest discover -s tests -p test_gtk_prompt.py -v
 xvfb-run -a cargo test ui::tests::python_gtk_prompt_returns_cancellation_to_rust -- --ignored
 xvfb-run -a cargo test ui::tests::dropping_python_prompt_closes_its_window -- --ignored
 
@@ -277,7 +277,7 @@ cargo test --all
 cargo test
 
 # GTK dialog test with a virtual display
-xvfb-run -a cargo test ui::authentication_dialog::tests::prompt_visibility_and_response -- --ignored
+xvfb-run -a /usr/bin/python3 -m unittest discover -s tests -p test_gtk_prompt.py -v
 xvfb-run -a cargo test ui::tests::python_gtk_prompt_returns_cancellation_to_rust -- --ignored
 xvfb-run -a cargo test ui::tests::dropping_python_prompt_closes_its_window -- --ignored
 

@@ -4,518 +4,169 @@
 
 ## Español
 
-BlackHill Authenticator Agent es un agente de autenticación Polkit para:
+BlackHill Authenticator Agent es un agente de autenticación Polkit para Linux.
+Está en desarrollo; la versión del paquete es **0.1.0**.
 
-- Nikanawe Desktop
-- BlackHill Platform
-- Arch Linux
-- Qtile
+### Arquitectura
 
-## Estado Actual
+- **Rust** registra el agente y gestiona las sesiones y la cancelación mediante
+  las API oficiales `PolkitAgentListener` y `PolkitAgentSession`.
+- **Python/PyGObject** implementa toda la interfaz gráfica GTK4, incluidos el
+  estilo y el diálogo.
+- Ambos procesos intercambian la solicitud y la respuesta mediante tuberías
+  privadas. Las contraseñas no se escriben en los registros.
 
-**Versión:** 0.1.0  
-**Estado:** Desarrollo activo  
-**Implementaciones:** Rust (en desarrollo) y Python
+El agente no reemplaza `polkitd`, no cambia las políticas de Polkit ni PAM y no
+autoriza operaciones por sí mismo. Atiende una solicitud a la vez, mantiene
+hasta ocho en espera y permite hasta tres intentos por solicitud.
 
-El agente Rust ofrece una interfaz GTK4 en Python mediante PyGObject como opción
-experimental; la interfaz GTK4 en Rust sigue siendo la predeterminada. La
-implementación antigua en Python/PyQt6 permanece separada.
+### Estado y advertencia
 
-## Descripción General
+La arquitectura actual es la única ruta de ejecución, pero **todavía no se ha
+validado con una autenticación y cancelación reales de Polkit/PAM**. Úsala solo
+en un entorno aislado hasta completar esa validación. Las pruebas simuladas y
+un D-Bus privado no demuestran el comportamiento real de PAM.
 
-BlackHill Authenticator Agent es un agente de autenticación Polkit escrito en Rust que se registra en el bus D-Bus de Polkit para manejar solicitudes de autenticación de forma segura y eficiente.
+Interrumpir un auxiliar de Polkit registró fallos PAM en una prueba anterior de
+la implementación retirada. Las cancelaciones podrían bloquear temporalmente la
+cuenta según la política del sistema. [polkit-org/polkit#713](https://github.com/polkit-org/polkit/issues/713)
+describe un problema relacionado y la [corrección propuesta](https://github.com/polkit-org/polkit/pull/719)
+sigue abierta. No se ha comprobado si el paquete local está afectado o
+parcheado. No modifiques PAM ni pruebes repetidamente sobre una cuenta real para
+evitar el bloqueo.
 
-### Responsabilidades
+### Requisitos y ejecución de desarrollo
 
-**Realiza:**
+Se necesitan Rust con edición 2024, Cargo, bibliotecas y cabeceras de desarrollo
+de Polkit (`polkit-agent-1`), Python 3, PyGObject y GTK4 para `/usr/bin/python3`.
+En Arch Linux, los paquetes de ejecución incluyen `polkit`, `python`,
+`python-gobject` y `gtk4`.
 
-- Se registra como agente de autenticación Polkit en el bus D-Bus
-- Recibe solicitudes de autenticación desde Polkit
-- Inicia sesiones Polkit autenticadas
-- Solicita la contraseña de forma oculta y segura
-- Devuelve la respuesta autenticada a Polkit
-- Permite reintentar o cancelar desde el diálogo
-
-**NO realiza:**
-
-- No reemplaza `polkitd`
-- No decide las políticas del sistema
-- No modifica archivos `.policy`
-- No utiliza `sudo` para evitar Polkit
-- No escribe contraseñas en logs
-
-## Cambios por Versión
-
-### v0.2.0 (Desarrollo - Interfaz GTK4)
-
-**Estado:** En desarrollo 🚀
-
-#### Implementación en Rust - Mejoras
-- **Módulo UI:**
-  - `ui/mod.rs`: comunicación entre el agente y el bucle GTK
-  - `ui/authentication_dialog.rs`: Componente de diálogo de autenticación
-
-- **Características UI:**
-  - Diálogo moderno GTK4 para solicitud de contraseña
-  - Campo de contraseña seguro (oculto)
-  - Botones Autenticar/Cancelar
-  - Información de acción y usuario visible
-  - Mensajes e indicaciones de Polkit
-  - Estilo y logotipo BlackHill integrados en el ejecutable
-
-- **Dependencias nuevas:**
-  - `gtk4 = "0.8"`: Interfaz gráfica moderna
-  - `glib = "0.19"`: Bindings de GLib
-
-#### Cambios en main.rs
-- Integra el bucle GTK con el agente Polkit mediante canales asíncronos.
-- Si GTK no puede iniciarse y existe una terminal, usa la entrada de terminal.
-- Si no hay pantalla ni terminal, informa del error y termina.
-
-#### Próximos pasos para v0.2.0
-- [x] Integración UI con agente
-- [x] Diálogo GTK4 y alternativa de terminal cuando GTK no inicia
-- [x] Styling personalizado BlackHill
-- [ ] Prueba completa con Polkit en una sesión real
-  - Verificados en Rust/GTK4: autorización exitosa, cancelación desde el diálogo
-    y éxito tras dos intentos fallidos. El límite de tres intentos se verificó
-    con una sesión simulada; falta la cancelación iniciada por Polkit.
-- [ ] Soporte completo para múltiples solicitudes: el backend nativo
-  experimental admite una activa y hasta ocho en espera, en orden de llegada;
-  falta validarlo con Polkit real. El backend predeterminado no usa esta cola.
-- [ ] Validar la integración experimental del agente Rust con Python/GTK4 en una sesión real
-
-### v0.1.0 (Actual - Terminal)
-
-**Estado:** implementación inicial de terminal
-
-#### Implementación en Rust
-- **Arquitectura principal:**
-  - `main.rs`: Punto de entrada y lógica principal
-  - `agent/mod.rs`: Módulo principal del agente
-  - `agent/listener.rs`: Escuchador de solicitudes D-Bus
-  - `agent/session.rs`: Gestor de sesiones Polkit
-
-- **Características:**
-  - Comunicación asincrónica con Tokio
-  - Interfaz D-Bus con `zbus-polkit-agent`
-  - Lectura segura de contraseña con `rpassword`
-  - Soporte multi-thread
-  - Manejo de señales del sistema
-
-- **Dependencias principales:**
-  - `tokio`: Runtime asincrónico
-  - `zbus-polkit-agent`: Integración Polkit D-Bus
-  - `rpassword`: Entrada segura de contraseña
-
-#### Implementación en Python
-- Versión anterior basada en:
-  - `main.py`: Punto de entrada
-  - `agent.py`: Lógica del agente Polkit
-  - `dialog.py`: Interfaz gráfica con PyQt6
-  - `install.sh`: Script de instalación
-
-- **Características:**
-  - Interfaz gráfica PyQt6
-  - Integración con Polkit mediante D-Bus
-  - Archivo `.desktop` para integración de escritorio
-  - Servicio systemd
-
-#### Compilación y Compilador
-- **Rust Edition:** 2024
-- **Versiones de dependencias:** Pinned (versions específicas)
-  - `tokio = 1.52.1`
-  - `zbus-polkit-agent = 0.4.3`
-  - `rpassword = 7.5.2`
-
-#### Configuración de Release
-- Strip de símbolos (`strip = true`)
-- Link Time Optimization (LTO)
-- Una unidad de codegen para mejor optimización
-- Panic abort en release
-
-## Compilación
-
-### Requisitos
-- Rust compatible con la edición 2024 (1.85 o posterior; algunas dependencias pueden requerir una versión más reciente)
-- Cargo
-- GTK4 dev libraries (para v0.2.0+)
-- Bibliotecas y cabeceras de desarrollo de Polkit (`polkit-agent-1`)
-
-### Build Rust
+Desde la raíz del proyecto:
 
 ```bash
-# Verificar formato
-cargo fmt
-
-# Verificar tipos
-cargo check
-
-# Linting
-cargo clippy --all-targets --all-features
-
-# Compilar debug
 cargo build
-
-# Compilar optimizado para producción
-cargo build --release
+BLACKHILL_GTK_PROMPT="$PWD/blackhill_auth/gtk_prompt.py" cargo run
 ```
 
-### Interfaz experimental Python/GTK4
-
-Requiere Python 3, PyGObject y GTK4 instalados para `/usr/bin/python3`. Desde la
-raíz del repositorio:
-
-```bash
-BLACKHILL_UI=python-gtk4 \
-BLACKHILL_GTK_PROMPT="$PWD/blackhill_auth/gtk_prompt.py" \
-cargo run
-```
-
-La ruta debe ser absoluta. Esta opción inicia Python en modo aislado y comunica
-la solicitud y la respuesta a través de tuberías privadas. Todavía no se ha
-validado con una autenticación Polkit real y no corrige la limitación de
-cancelación descrita abajo.
-
-Para probar el backend experimental que usa la API oficial de Polkit:
-
-```bash
-BLACKHILL_POLKIT_BACKEND=native \
-BLACKHILL_UI=python-gtk4 \
-BLACKHILL_GTK_PROMPT="$PWD/blackhill_auth/gtk_prompt.py" \
-cargo run
-```
-
-Este backend no se ha validado con Polkit y PAM reales. Úsalo solo en un
-entorno aislado: cancelar puede registrar fallos PAM. El backend anterior sigue
-siendo el predeterminado.
-
-El backend nativo procesa una solicitud a la vez y admite hasta ocho solicitudes
-en espera; rechaza las adicionales. Las solicitudes canceladas en la cola no
-inician una sesión PAM.
-
-**Pendiente:** [polkit-org/polkit#713](https://github.com/polkit-org/polkit/issues/713)
-describe cancelaciones contabilizadas por `pam_faillock` con el auxiliar
-activado por socket; la [corrección propuesta](https://github.com/polkit-org/polkit/pull/719)
-sigue abierta. No se ha comprobado si la instalación local incluye un parche ni
-si el backend nativo reproduce el problema. No cambies la política PAM para
-probarlo.
+La ruta de desarrollo debe ser absoluta. La instalación usa por defecto
+`/usr/share/blackhill-authenticator-agent/gtk_prompt.py`, sin variable adicional.
+El agente debe ejecutarse como usuario de la sesión gráfica, no como root.
 
 ### Instalación
 
+Compila primero como usuario y después ejecuta el instalador:
+
 ```bash
-# Compilar e instalar
-cargo install --path .
-
-# Desde la implementación Python
-cd blackhill_auth
-./install.sh
+cargo build --release
+sudo -A ./blackhill_auth/install.sh
 ```
 
-## Estructura del Proyecto
+El instalador copia el binario, el diálogo y sus recursos, el archivo de
+escritorio y el servicio de usuario. No instala dependencias ni activa el
+servicio automáticamente. Para activarlo, evita ejecutar otro agente Polkit en
+la misma sesión:
 
-```
-.
-├── Cargo.toml              # Configuración del proyecto Rust
-├── Cargo.lock              # Dependencias bloqueadas
-├── README.md               # Este archivo
-├── CHANGELOG.md            # Historial de cambios
-├── CONTRIBUTING.md         # Guía para contribuidores
-├── DEVELOPMENT.md          # Guía de desarrollo técnico
-├── src/
-│   ├── main.rs             # Punto de entrada
-│   ├── agent/
-│   │   ├── mod.rs          # Módulo principal del agente
-│   │   ├── listener.rs     # Escuchador D-Bus
-│   │   └── session.rs      # Gestión de sesiones
-│   └── ui/                 # (v0.2.0+) Módulo de interfaz GTK4
-│       ├── mod.rs          # Canal y bucle GTK
-│       ├── authentication_dialog.rs  # Componente de diálogo
-│       └── style.css       # Estilo BlackHill para GTK4
-├── blackhill_auth/         # Implementación en Python
-│   ├── main.py
-│   ├── agent.py
-│   ├── dialog.py
-│   ├── install.sh
-│   ├── systemd/
-│   └── assets/
-└── target/                 # Binarios compilados
+```bash
+systemctl --user daemon-reload
+systemctl --user enable --now blackhill-authenticator-agent.service
 ```
 
-## Documentación Adicional
+### Desarrollo
 
-- **[CHANGELOG.md](./CHANGELOG.md)** - Historial de versiones y cambios
-- **[CONTRIBUTING.md](./CONTRIBUTING.md)** - Guía para contribuidores
-- **[DEVELOPMENT.md](./DEVELOPMENT.md)** - Guía técnica de desarrollo
+```bash
+cargo fmt --check
+cargo test
+cargo clippy --all-targets -- -D warnings
+xvfb-run -a /usr/bin/python3 -m unittest discover -s tests -p test_gtk_prompt.py -v
+cargo build
+/usr/bin/python3 -m unittest discover -s tests -p test_native_registration.py -v
+```
 
-## Próximas Versiones Planeadas
-
-### v0.2.0 (Desarrollo - GTK4 UI)
-- [ ] Interfaz gráfica moderna con GTK4
-- [x] Integración UI con agente
-- [x] Styling personalizado BlackHill
-- [x] Fallback a terminal si GTK no inicia y hay una terminal
-- [ ] Tests de integración
-- [ ] Mejor manejo de errores y logging
-- [ ] Validación completa del agente Rust con GTK4/PyGObject en Python
-
-**Limitación:** el backend predeterminado serializa las llamadas de autenticación
-y cancelación. Una cancelación enviada por Polkit no interrumpe una solicitud en
-curso; el botón Cancelar del diálogo sí cancela la solicitud actual.
-En una prueba real, interrumpir el auxiliar durante la autenticación registró
-fallos PAM; según la política del sistema, esto puede bloquear temporalmente la cuenta.
-
-### v0.3.0+
-- [ ] Caché seguro de sesiones
-- [ ] Integración con gestores de contraseñas
-- [ ] Métricas y monitoreo
-- [ ] Soporte para múltiples idiomas (i18n)
-- [ ] Accesibilidad mejorada
+Las pruebas anteriores no inician autenticación PAM real. Encontrarás más
+detalles en [DEVELOPMENT.md](./DEVELOPMENT.md) y el historial de versiones en
+[CHANGELOG.md](./CHANGELOG.md).
 
 ## English
 
-BlackHill Authenticator Agent is a Polkit authentication agent for:
+BlackHill Authenticator Agent is a Linux Polkit authentication agent. It is
+under development; the package version is **0.1.0**.
 
-- Nikanawe Desktop
-- BlackHill Platform
-- Arch Linux
-- Qtile
+### Architecture
 
-### Current status
+- **Rust** registers the agent and manages sessions and cancellation through
+  the official `PolkitAgentListener` and `PolkitAgentSession` APIs.
+- **Python/PyGObject** implements the entire GTK4 graphical interface,
+  including the dialog and styling.
+- The processes exchange prompts and responses through private pipes.
+  Passwords are not written to logs.
 
-- **Version:** 0.1.0
-- **Status:** Active development
-- **Implementations:** Rust (in development) and Python
+The agent does not replace `polkitd`, change Polkit or PAM policy, or authorize
+operations itself. It handles one request at a time, queues up to eight, and
+allows up to three attempts per request.
 
-The Rust agent offers a Python GTK4 interface using PyGObject as an experimental
-option; the Rust GTK4 interface remains the default. The older Python/PyQt6
-implementation remains separate.
+### Status and warning
 
-### Overview
+The current architecture is the only execution path, but **real Polkit/PAM
+authentication and cancellation have not yet been validated**. Use it only in
+an isolated environment until that validation is complete. Simulated tests and
+a private D-Bus do not demonstrate real PAM behavior.
 
-BlackHill Authenticator Agent is a Polkit authentication agent written in Rust.
-It registers with Polkit over D-Bus to handle authentication requests.
+Interrupting a Polkit helper recorded PAM failures in an earlier test of the
+retired implementation. Cancellation could temporarily lock an account,
+depending on system policy. [polkit-org/polkit#713](https://github.com/polkit-org/polkit/issues/713)
+describes a related issue and its [proposed fix](https://github.com/polkit-org/polkit/pull/719)
+is still open. Whether the local package is affected or patched has not been
+verified. Do not change PAM policy or repeatedly test against a real account
+to avoid lockout.
 
-#### Responsibilities
+### Requirements and development
 
-**It does:**
+Rust with edition 2024, Cargo, Polkit development libraries and headers
+(`polkit-agent-1`), Python 3, PyGObject and GTK4 for `/usr/bin/python3` are
+required. On Arch Linux, runtime packages include `polkit`, `python`,
+`python-gobject` and `gtk4`.
 
-- Register as a Polkit authentication agent on D-Bus
-- Receive authentication requests from Polkit
-- Start Polkit authentication sessions
-- Request passwords with hidden input
-- Return responses to Polkit
-- Allow retries and cancellation from the dialog
-
-**It does not:**
-
-- Replace `polkitd`
-- Decide system policies
-- Modify `.policy` files
-- Use `sudo` to bypass Polkit
-- Log passwords
-
-### Changes by version
-
-#### v0.2.0 (in development - GTK4 interface)
-
-**Status:** In development
-
-**Rust UI module:**
-
-- `ui/mod.rs`: communication between the agent and the GTK loop
-- `ui/authentication_dialog.rs`: authentication dialog component
-
-**UI features:**
-
-- GTK4 password dialog with hidden entry
-- Authenticate and Cancel buttons
-- Visible action and user information
-- Polkit messages and prompts
-- BlackHill styling and logo embedded in the executable
-
-**New dependencies:**
-
-- `gtk4 = "0.8"`: graphical interface
-- `glib = "0.19"`: GLib bindings
-
-**Changes in `main.rs`:**
-
-- Connects the GTK loop to the Polkit agent through asynchronous channels.
-- Falls back to terminal input when GTK cannot start and a terminal is available.
-- Reports an error and exits if neither a display nor a terminal is available.
-
-**Next steps for v0.2.0:**
-
-- [x] Integrate the UI with the agent
-- [x] GTK4 dialog and terminal fallback when GTK cannot start
-- [x] Custom BlackHill styling
-- [ ] Full Polkit test in a real session
-  - Verified with Rust/GTK4: successful authorization, dialog cancellation,
-    and success after two failed attempts. The three-attempt limit was tested
-    with a simulated session; Polkit-initiated cancellation remains outstanding.
-- [ ] Full support for multiple requests: the experimental native backend
-  accepts one active request and up to eight queued requests in arrival order;
-  real Polkit validation remains outstanding. The default backend has no queue.
-- [ ] Validate the experimental Rust agent and Python/GTK4 integration in a real session
-
-#### v0.1.0 (current - terminal)
-
-**Status:** Initial terminal implementation
-
-**Rust architecture:**
-
-- `main.rs`: entry point and main logic
-- `agent/mod.rs`: main agent module
-- `agent/listener.rs`: D-Bus request listener
-- `agent/session.rs`: Polkit session manager
-
-**Features:** asynchronous Tokio communication, D-Bus integration through
-`zbus-polkit-agent`, hidden password input with `rpassword`, multithreaded
-runtime, and system signal handling.
-
-**Python implementation:** `main.py` is the entry point, `agent.py` implements
-the Polkit agent, `dialog.py` provides a PyQt6 interface, and `install.sh`
-provides installation. It also includes a desktop file and a systemd service.
-
-**Build configuration:** Rust edition 2024; pinned direct dependencies include
-`tokio = 1.52.1`, `zbus-polkit-agent = 0.4.3`, and `rpassword = 7.5.2`.
-Release builds strip symbols, enable LTO, use one codegen unit, and abort on
-panic.
-
-### Building
-
-**Requirements:**
-
-- Rust supporting edition 2024 (1.85 or later; some dependencies may require a newer version)
-- Cargo
-- GTK4 development libraries for v0.2.0+
-- Polkit development libraries and headers (`polkit-agent-1`)
+From the project root:
 
 ```bash
-# Format code
-cargo fmt
-
-# Check types
-cargo check
-
-# Lint
-cargo clippy --all-targets --all-features
-
-# Build debug and release binaries
 cargo build
-cargo build --release
+BLACKHILL_GTK_PROMPT="$PWD/blackhill_auth/gtk_prompt.py" cargo run
 ```
+
+The development path must be absolute. An installed agent defaults to
+`/usr/share/blackhill-authenticator-agent/gtk_prompt.py` without an additional
+variable. Run the agent as the graphical-session user, not as root.
 
 ### Installation
 
-```bash
-# Build and install Rust
-cargo install --path .
-
-# Install the Python implementation
-cd blackhill_auth
-./install.sh
-```
-
-### Experimental Python/GTK4 interface
-
-Requires Python 3, PyGObject and GTK4 installed for `/usr/bin/python3`. From the
-repository root:
+Build as your user, then run the installer:
 
 ```bash
-BLACKHILL_UI=python-gtk4 \
-BLACKHILL_GTK_PROMPT="$PWD/blackhill_auth/gtk_prompt.py" \
-cargo run
+cargo build --release
+sudo -A ./blackhill_auth/install.sh
 ```
 
-The path must be absolute. This option starts Python in isolated mode and sends
-the prompt and response through private pipes. It has not yet been validated
-with real Polkit authentication and does not fix the cancellation limitation
-described below.
-
-To try the experimental backend using the official Polkit API:
+The installer copies the binary, prompt and assets, desktop file and user
+service. It does not install dependencies or enable the service automatically.
+Before enabling it, avoid running another Polkit agent in the same session:
 
 ```bash
-BLACKHILL_POLKIT_BACKEND=native \
-BLACKHILL_UI=python-gtk4 \
-BLACKHILL_GTK_PROMPT="$PWD/blackhill_auth/gtk_prompt.py" \
-cargo run
+systemctl --user daemon-reload
+systemctl --user enable --now blackhill-authenticator-agent.service
 ```
 
-This backend has not been validated with real Polkit and PAM. Use it only in an
-isolated environment: cancellation can record PAM failures. The previous
-backend remains the default.
+### Development checks
 
-The native backend processes one request at a time and queues up to eight
-others; additional requests are rejected. Requests cancelled while queued do
-not start a PAM session.
-
-**Open issue:** [polkit-org/polkit#713](https://github.com/polkit-org/polkit/issues/713)
-describes cancellations counted by `pam_faillock` with the socket-activated
-helper; the [proposed fix](https://github.com/polkit-org/polkit/pull/719) is
-still open. Whether the local installation includes a patch or the native
-backend reproduces the issue has not been verified. Do not change PAM policy
-to test it.
-
-### Project structure
-
-```text
-.
-├── Cargo.toml              # Rust project configuration
-├── Cargo.lock              # Locked dependencies
-├── README.md               # This file
-├── CHANGELOG.md            # Change history
-├── CONTRIBUTING.md         # Contributor guide
-├── DEVELOPMENT.md          # Technical development guide
-├── src/
-│   ├── main.rs             # Entry point
-│   ├── agent/
-│   │   ├── mod.rs          # Main agent module
-│   │   ├── listener.rs     # D-Bus listener
-│   │   └── session.rs      # Session management
-│   └── ui/                 # GTK4 interface module
-│       ├── mod.rs          # GTK channel and loop
-│       ├── authentication_dialog.rs
-│       └── style.css       # BlackHill GTK4 styling
-├── blackhill_auth/         # Python implementation
-│   ├── main.py
-│   ├── agent.py
-│   ├── dialog.py
-│   ├── install.sh
-│   ├── systemd/
-│   └── assets/
-└── target/                 # Build outputs
+```bash
+cargo fmt --check
+cargo test
+cargo clippy --all-targets -- -D warnings
+xvfb-run -a /usr/bin/python3 -m unittest discover -s tests -p test_gtk_prompt.py -v
+cargo build
+/usr/bin/python3 -m unittest discover -s tests -p test_native_registration.py -v
 ```
 
-### Additional documentation
-
-- [CHANGELOG.md](./CHANGELOG.md) - Version history and changes
-- [CONTRIBUTING.md](./CONTRIBUTING.md) - Contributor guide
-- [DEVELOPMENT.md](./DEVELOPMENT.md) - Technical development guide
-
-### Planned versions
-
-#### v0.2.0 (in development)
-
-- [ ] Modern GTK4 interface
-- [x] UI integration with the agent
-- [x] Custom BlackHill styling
-- [x] Terminal fallback if GTK cannot start and a terminal is available
-- [ ] Integration tests
-- [ ] Improved error handling and logging
-- [ ] Full validation of the Rust agent with Python GTK4/PyGObject
-
-**Limitation:** The default Polkit backend serializes authentication and
-cancellation calls. A Polkit-initiated cancellation cannot interrupt a request
-in progress; the dialog's Cancel button cancels the current request.
-In a real test, interrupting the helper during authentication recorded PAM
-failures; depending on system policy, this can temporarily lock the account.
-
-#### v0.3.0+
-
-- [ ] Secure session cache
-- [ ] Password manager integration
-- [ ] Metrics and monitoring
-- [ ] Multiple languages (i18n)
-- [ ] Improved accessibility
+These tests do not start real PAM authentication. See
+[DEVELOPMENT.md](./DEVELOPMENT.md) for details and [CHANGELOG.md](./CHANGELOG.md)
+for version history.

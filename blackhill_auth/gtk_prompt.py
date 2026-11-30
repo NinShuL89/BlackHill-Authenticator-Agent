@@ -1,4 +1,4 @@
-"""Experimental GTK4 prompt launched by the Rust authentication agent."""
+"""GTK4 prompt launched by the Rust authentication agent."""
 
 import json
 import sys
@@ -81,12 +81,13 @@ def create_dialog(prompt, complete):
 
 
 def main():
-    payload = json.load(sys.stdin)
+    prompt = json.load(sys.stdin)
     if not Gtk.init_check():
         raise RuntimeError("GTK4 could not initialize a display")
     provider = Gtk.CssProvider()
     provider.connect("parsing-error", lambda _provider, _section, error: print(error, file=sys.stderr))
-    provider.load_from_data(payload["css"].encode("utf-8"))
+    css = Path(__file__).resolve().parent / "assets" / "style.css"
+    provider.load_from_data(css.read_bytes())
     display = Gdk.Display.get_default()
     if display is None:
         raise RuntimeError("GTK4 display is unavailable")
@@ -97,7 +98,7 @@ def main():
         print(json.dumps(answer), flush=True)
         loop.quit()
 
-    dialog, entry = create_dialog(payload["prompt"], complete)
+    dialog, entry = create_dialog(prompt, complete)
     dialog.present()
     entry.grab_focus()
     loop.run()
