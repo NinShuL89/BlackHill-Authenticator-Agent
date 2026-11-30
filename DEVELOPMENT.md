@@ -48,6 +48,36 @@ Do not change PAM policy to work around this or repeatedly test against a real
 account. Real authentication and cancellation tests require a separately
 isolated environment and explicit approval.
 
+On 2026-11-30, the installed Arch Polkit 128-1 socket helper was exercised in
+an isolated user and mount namespace, with a synthetic account, shadow file,
+copied `system-auth` stack and separate `pam_faillock` tally. The tally options
+were redirected to the isolated directory and enabled for the synthetic UID 0.
+Closing the helper's input without answering recorded one failure with the
+original PAM control; a wrong password also recorded one. With the isolated
+`pam_unix` control changed to `[success=1 authtok_err=die default=bad]`, the
+cancel recorded none and a wrong password still recorded one. A correct
+synthetic password passed PAM and reached the unavailable isolated D-Bus
+authority; it did not complete a Polkit authorization.
+
+This is evidence for a possible local PAM workaround, not a validated system
+fix: it has not been tested with the real account, full desktop agent or
+multi-factor modules. In particular, treating every `PAM_AUTHTOK_ERR` as
+cancelled may affect other authentication errors or failure accounting. No
+system PAM files or real account counters were modified. The preferred
+long-term fix is in the Polkit helper; upstream's proposed fix is still open.
+
+The proposed helper change from
+[polkit-org/polkit#719](https://github.com/polkit-org/polkit/pull/719)
+was also applied to Polkit 128 source and built separately for an isolated
+test. With the original copied PAM stack, the patched helper recorded zero
+failures when the first prompt was cancelled and one for a wrong password.
+A synthetic two-prompt PAM module also recorded one failure when a wrong
+first answer was followed by cancellation. A correct synthetic password
+passed PAM but could not authorize because the isolated D-Bus authority was
+absent. The unpatched installed helper recorded one failure on first-prompt
+cancellation. This did not test a real desktop, account, full Polkit
+authorization or blocked fingerprint module; no system package was replaced.
+
 ### Checks
 
 ```bash
@@ -110,6 +140,38 @@ informe no demuestra la causa de la prueba anterior.
 No cambies la política PAM para evitarlo ni hagas pruebas repetidas con una
 cuenta real. Las pruebas reales de autenticación y cancelación requieren un
 entorno aislado separado y autorización específica.
+
+El 2026-11-30 se probó el auxiliar por socket de Arch Polkit 128-1 en un espacio
+aislado de usuario y montajes, con cuenta y archivo shadow ficticios, una copia
+de `system-auth` y un contador `pam_faillock` separado. Las opciones del
+contador se redirigieron al directorio aislado y se habilitaron para el UID 0
+ficticio. Cerrar la entrada del auxiliar sin responder registró un fallo con
+el control PAM original; una contraseña incorrecta también registró uno. Al
+cambiar solo en la copia aislada el control de `pam_unix` a
+`[success=1 authtok_err=die default=bad]`, cancelar no registró fallos y una
+contraseña incorrecta siguió registrando uno. Una contraseña ficticia correcta
+pasó PAM y llegó a la autoridad D-Bus aislada, que no estaba disponible; no
+completó una autorización Polkit.
+
+Esto demuestra una posible alternativa local de PAM, no una solución validada
+para el sistema: no se probó con la cuenta real, el agente gráfico completo ni
+módulos multifactor. En particular, tratar cualquier `PAM_AUTHTOK_ERR` como
+cancelación podría afectar otros errores o el conteo de fallos. No se modificaron
+archivos PAM del sistema ni contadores de cuentas reales. La solución preferida
+a largo plazo está en el auxiliar de Polkit; la propuesta upstream sigue abierta.
+
+También se aplicó el cambio del auxiliar propuesto en
+[polkit-org/polkit#719](https://github.com/polkit-org/polkit/pull/719) al código
+de Polkit 128 y se compiló por separado para una prueba aislada. Con la copia
+original de PAM, el auxiliar parcheado registró cero fallos al cancelar la
+primera pregunta y uno ante una contraseña incorrecta. Un módulo PAM ficticio
+de dos preguntas registró un fallo si se introducía una respuesta incorrecta y
+se cancelaba la segunda. Una contraseña ficticia correcta pasó PAM, pero no
+pudo autorizar porque la autoridad D-Bus aislada no estaba disponible. El
+auxiliar instalado sin parche registró un fallo al cancelar la primera pregunta.
+No se probaron una sesión gráfica o cuenta reales, una autorización Polkit
+completa ni un módulo de huellas bloqueado; no se reemplazó ningún paquete del
+sistema.
 
 ### Comprobaciones
 
