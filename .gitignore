@@ -1,0 +1,29 @@
+# Backup files
+*.bak
+*.backup
+*~
+
+# Logs
+*.log
+
+# BlackHill Auth backups
+blackhill_auth-rust-backup
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+venv/
+
+# Rust builds
+target/
+
+# Secrets
+.env
+.env.*
+*.key
+*.pem
+
+# Crash dumps
+core
+core.*

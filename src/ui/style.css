@@ -1,0 +1,88 @@
+.blackhill-auth {
+    background: #f7f7f7;
+    color: #3d3d3d;
+}
+
+.blackhill-auth .blackhill-brand {
+    background: #080b10;
+    border-radius: 10px;
+    padding: 12px;
+}
+
+.blackhill-auth .blackhill-title {
+    color: #3f3f3f;
+    font-size: 22px;
+    font-weight: 600;
+}
+
+.blackhill-auth .blackhill-message {
+    color: #555555;
+    font-size: 14px;
+}
+
+.blackhill-auth .blackhill-action {
+    color: #686868;
+    font-size: 12px;
+}
+
+.blackhill-auth .blackhill-user {
+    color: #315d82;
+    font-size: 14px;
+    font-weight: 600;
+}
+
+.blackhill-auth .blackhill-notice {
+    color: #315d82;
+    font-size: 13px;
+}
+
+.blackhill-auth .blackhill-prompt {
+    color: #4a4a4a;
+    font-weight: 600;
+}
+
+.blackhill-auth entry {
+    color: #333333;
+    background: #ffffff;
+    border: 2px solid #72b9f4;
+    border-radius: 7px;
+    padding: 8px 12px;
+    font-size: 16px;
+}
+
+.blackhill-auth entry:focus {
+    border-color: #3184c5;
+    outline: 2px solid #3184c5;
+    outline-offset: 2px;
+}
+
+.blackhill-auth button {
+    border-radius: 6px;
+    padding: 8px 20px;
+    font-weight: 600;
+}
+
+.blackhill-auth button.blackhill-cancel {
+    color: #333333;
+    background: #fafafa;
+    border: 1px solid #b4b4b4;
+}
+
+.blackhill-auth button.blackhill-authenticate {
+    color: #244b6b;
+    background: #d9ebfa;
+    border: 1px solid #78aaca;
+}
+
+.blackhill-auth button.blackhill-cancel:hover {
+    background: #eeeeee;
+}
+
+.blackhill-auth button.blackhill-authenticate:hover {
+    background: #cbe5fa;
+}
+
+.blackhill-auth button:focus-visible {
+    outline: 2px solid #3184c5;
+    outline-offset: 2px;
+}

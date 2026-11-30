@@ -1,0 +1,12 @@
+[Desktop Entry]
+Type=Application
+Name=BlackHill Authenticator Agent
+Comment=BlackHill graphical authentication agent
+Exec=/usr/bin/blackhill-authenticator-agent
+Icon=dialog-password
+Terminal=false
+NoDisplay=true
+OnlyShowIn=Qtile;
+X-GNOME-Autostart-enabled=true
+X-KDE-autostart-after=panel
+Categories=System;Security;

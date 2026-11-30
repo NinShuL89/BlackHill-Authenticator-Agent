@@ -1,0 +1,14 @@
+[Unit]
+Description=BlackHill Authenticator Agent Polkit Authentication Agent
+Documentation=man:polkit(8)
+After=graphical-session.target
+PartOf=graphical-session.target
+
+[Service]
+Type=simple
+ExecStart=/usr/bin/blackhill-authenticator-agent
+Restart=on-failure
+RestartSec=2
+
+[Install]
+WantedBy=graphical-session.target

@@ -1,0 +1,27 @@
+[package]
+name = "blackhill-authenticator-agent"
+version = "0.1.0"
+edition = "2024"
+description = "Polkit authentication agent for BlackHill and Nikanawe Desktop"
+license = "GPL-3.0-or-later"
+authors = ["NinShuL89"]
+
+[dependencies]
+rpassword = "=7.5.2"
+tokio = { version = "=1.52.1", features = ["macros", "rt-multi-thread", "signal", "sync", "process", "io-util", "time"] }
+zbus-polkit-agent = "=0.4.3"
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+
+# GTK4 UI (v0.2.0+) - Using GTK4 without external theme dependency
+gtk4 = "0.8"
+glib = "0.19"
+gio = "0.19"
+polkit = "0.19"
+polkit-agent = "0.19"
+
+[profile.release]
+strip = true
+lto = true
+codegen-units = 1
+panic = "abort"
