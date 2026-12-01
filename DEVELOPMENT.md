@@ -16,6 +16,10 @@
 - `blackhill_auth/gtk_prompt.py` owns the GTK4 interface and loads its CSS and
   logo from `blackhill_auth/assets/`.
 
+Rust has no GTK4 dependencies or graphical implementation; `src/ui/mod.rs` is
+only the process and JSON protocol bridge to the Python interface. GLib and GIO
+remain Rust dependencies for the official Polkit API.
+
 The official API uses the system's authentication stack, including PAM when
 configured. The agent does not change PAM policy. Rust uses `/usr/bin/python3
 -I`; the installed prompt is
@@ -108,6 +112,11 @@ binary still needs `BLACKHILL_GTK_PROMPT` pointed at the staged prompt.
   privadas de entrada y salida. Al cancelar, espera a que el proceso termine.
 - `blackhill_auth/gtk_prompt.py` implementa la interfaz GTK4 y carga el CSS y
   el logotipo desde `blackhill_auth/assets/`.
+
+Rust no tiene dependencias GTK4 ni implementa la interfaz gráfica;
+`src/ui/mod.rs` solo conecta el proceso y el protocolo JSON con la interfaz
+Python. GLib y GIO siguen siendo dependencias de Rust para la API oficial de
+Polkit.
 
 La API oficial usa el sistema de autenticación, incluido PAM cuando está
 configurado. El agente no cambia la política PAM. Rust usa `/usr/bin/python3
