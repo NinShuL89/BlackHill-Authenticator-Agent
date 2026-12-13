@@ -46,7 +46,10 @@ class NativeRegistrationTest(unittest.TestCase):
 
     def check_registration_and_shutdown(self, shutdown_signal):
         project = Path(__file__).resolve().parents[1]
-        binary = project / "target/debug/blackhill-authenticator-agent"
+        binary = Path(os.environ.get(
+            "BLACKHILL_TEST_AGENT_BINARY",
+            project / "target/debug/blackhill-authenticator-agent",
+        ))
         self.assertTrue(binary.is_file(), "Build the Rust binary before running this test")
         with tempfile.TemporaryDirectory(prefix="blackhill-dbus-") as directory:
             bus = subprocess.Popen(

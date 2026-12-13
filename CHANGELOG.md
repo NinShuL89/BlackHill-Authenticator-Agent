@@ -18,6 +18,7 @@ and the project follows [Semantic Versioning](https://semver.org/).
   requests, with independent cancellation and explicit overflow rejection
 - SIGINT and SIGTERM shutdown for the native agent
 - Development guide (DEVELOPMENT.md) for GTK4 integration
+- Staged installation tests for file contents, permissions and destination paths
 
 ### Changed
 - Python GTK4 and official Rust Polkit are the only execution path; package
@@ -38,6 +39,8 @@ and the project follows [Semantic Versioning](https://semver.org/).
   reports a related cancellation failure; its proposed fix is still open and
   applicability to the local installation remains unverified
 - Real Polkit validation of the Python GTK4 prompt
+- Desktop entry validation reports an unregistered `OnlyShowIn=Qtile` value;
+  compatibility remains to be verified
 
 ### Planned
 - Accessibility features (keyboard navigation, screen readers)
@@ -121,6 +124,7 @@ y este proyecto sigue [Semantic Versioning](https://semver.org/lang/es/).
   pendientes, con cancelación independiente y rechazo explícito al llenarse.
 - Cierre del agente nativo con SIGINT y SIGTERM.
 - Guía de desarrollo para la integración GTK4 (`DEVELOPMENT.md`).
+- Pruebas de instalación preparada para contenidos, permisos y rutas de destino.
 
 #### Cambiado
 - Python GTK4 y Polkit oficial en Rust son la única ruta de ejecución; el
@@ -141,6 +145,8 @@ y este proyecto sigue [Semantic Versioning](https://semver.org/lang/es/).
   describe un fallo relacionado; su corrección propuesta sigue abierta y no se
   ha verificado si afecta a la instalación local.
 - Validación del diálogo GTK4 en Python frente a Polkit real.
+- El validador del archivo de escritorio informa de que `OnlyShowIn=Qtile` no
+  está registrado; queda por comprobar su compatibilidad.
 
 #### Planeado
 - Accesibilidad: navegación por teclado y lectores de pantalla.

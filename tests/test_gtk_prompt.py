@@ -72,7 +72,10 @@ class GtkPromptTests(unittest.TestCase):
         xtst.XTestFakeKeyEvent.argtypes = [ctypes.c_void_p, ctypes.c_uint, ctypes.c_int, ctypes.c_ulong]
         display = x11.XOpenDisplay(os.environ["DISPLAY"].encode())
         self.assertTrue(display)
-        script = Path(__file__).resolve().parents[1] / "blackhill_auth" / "gtk_prompt.py"
+        script = Path(os.environ.get(
+            "BLACKHILL_GTK_PROMPT",
+            Path(__file__).resolve().parents[1] / "blackhill_auth" / "gtk_prompt.py",
+        ))
         child = subprocess.Popen(
             ["/usr/bin/python3", "-I", str(script)],
             stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.PIPE,

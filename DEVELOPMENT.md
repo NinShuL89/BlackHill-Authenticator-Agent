@@ -89,6 +89,8 @@ cargo fmt --check
 cargo test
 cargo clippy --all-targets -- -D warnings
 cargo build
+cargo build --release
+/usr/bin/python3 -m unittest discover -s tests -p test_install.py -v
 /usr/bin/python3 -m unittest discover -s tests -p test_native_registration.py -v
 xvfb-run -a /usr/bin/python3 -m unittest discover -s tests -p test_gtk_prompt.py -v
 xvfb-run -a cargo test ui::tests:: -- --ignored --test-threads=1
@@ -97,7 +99,19 @@ xvfb-run -a cargo test agent::native::tests::polkit_cancellation_closes_python_d
 
 For a staged installation without changing system paths, build a release and
 run `DESTDIR=/absolute/staging/path ./blackhill_auth/install.sh`. The staged
-binary still needs `BLACKHILL_GTK_PROMPT` pointed at the staged prompt.
+binary still needs `BLACKHILL_GTK_PROMPT` pointed at the staged prompt. The
+installation tests check installed contents, permissions and relative-path
+rejection. To test the staged release binary on the private bus, set
+`BLACKHILL_TEST_AGENT_BINARY` to its absolute path when running
+`test_native_registration.py`. To test the staged prompt subprocess under
+Xvfb, set `BLACKHILL_GTK_PROMPT` to its absolute path when running
+`test_gtk_prompt.py`. These checks do not start a system service or real PAM.
+
+`desktop-file-validate` reports that the desktop entry's `OnlyShowIn=Qtile`
+value is not registered in the desktop-entry specification. The entry retains
+its existing Qtile behavior pending a verified compatibility decision.
+The staged service has not been validated by systemd as an installed user
+service.
 
 ## Español
 
@@ -189,6 +203,8 @@ cargo fmt --check
 cargo test
 cargo clippy --all-targets -- -D warnings
 cargo build
+cargo build --release
+/usr/bin/python3 -m unittest discover -s tests -p test_install.py -v
 /usr/bin/python3 -m unittest discover -s tests -p test_native_registration.py -v
 xvfb-run -a /usr/bin/python3 -m unittest discover -s tests -p test_gtk_prompt.py -v
 xvfb-run -a cargo test ui::tests:: -- --ignored --test-threads=1
@@ -198,4 +214,17 @@ xvfb-run -a cargo test agent::native::tests::polkit_cancellation_closes_python_d
 Para preparar una instalación aislada sin modificar rutas del sistema, compila
 la versión release y ejecuta
 `DESTDIR=/ruta/absoluta/de/prueba ./blackhill_auth/install.sh`. El binario
-preparado necesita `BLACKHILL_GTK_PROMPT` apuntando al diálogo preparado.
+preparado necesita `BLACKHILL_GTK_PROMPT` apuntando al diálogo preparado. Las
+pruebas de instalación comprueban contenidos, permisos y rechazo de rutas
+relativas. Para probar el binario release preparado en D-Bus privado, indica
+su ruta absoluta en `BLACKHILL_TEST_AGENT_BINARY` al ejecutar
+`test_native_registration.py`. Para probar el subproceso del diálogo preparado
+en Xvfb, indica su ruta absoluta en `BLACKHILL_GTK_PROMPT` al ejecutar
+`test_gtk_prompt.py`. Estas comprobaciones no inician un servicio del sistema
+ni PAM real.
+
+`desktop-file-validate` indica que el valor `OnlyShowIn=Qtile` del archivo de
+escritorio no está registrado en la especificación. Se conserva el
+comportamiento existente de Qtile hasta verificar una alternativa compatible.
+El servicio preparado no se ha validado con systemd como servicio de usuario
+instalado.
