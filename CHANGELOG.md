@@ -9,13 +9,18 @@ All notable changes to this project will be documented here.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and the project follows [Semantic Versioning](https://semver.org/).
 
-## [Unreleased] - v0.2.0
+## [v0.2.0] - Unreleased
 
 ### Added
 - Python/PyGObject GTK4 prompt with BlackHill branding and hidden password input
 - Native Rust Polkit listener and session connected to Python/GTK4
+- Official `PolkitAgentListener` and `PolkitAgentSession` integration,
+  including cancellation and single completion of each request
+- Private JSON pipes between the Rust agent and Python dialog
 - Native backend queue: one active request and up to eight pending
   requests, with independent cancellation and explicit overflow rejection
+- Up to three authentication attempts; cancelling a queued request does not
+  start a PAM session
 - SIGINT and SIGTERM shutdown for the native agent
 - Development guide (DEVELOPMENT.md) for GTK4 integration
 - Staged installation tests for file contents, permissions and destination paths
@@ -24,6 +29,8 @@ and the project follows [Semantic Versioning](https://semver.org/).
 - English and Spanish dialog text selected from system language preferences,
   with English fallback and unchanged Polkit messages
 - GTK unit and integration tests for translation, keyboard input and responses
+- Simulated tests for retries, cancellation, late results and queue behavior;
+  private D-Bus tests for registration and shutdown
 
 ### Changed
 - Rust handles the official Polkit connection and authentication sessions;
@@ -34,13 +41,19 @@ and the project follows [Semantic Versioning](https://semver.org/).
   modernization for its own sake, while allowing necessary fixes and security
   updates
 - The installer deploys the Rust binary, Python prompt and GTK4 assets
+- Cargo and Python package versions updated to 0.2.0
 
 ### Removed
 - Previous terminal, zbus and Python/PyQt6 execution paths
 
+### Security
+- Passwords are not written to logs; cancelling the dialog discards its input
+- The agent does not modify Polkit or PAM policies
+
 ### In Progress
 - A disposable-account test reported successful real authorization; helper
-  activity was observed. Cancellation and wrong-password tests remain pending
+  activity was observed and its failure tally was empty before and after.
+  Cancellation and wrong-password tests remain pending
 - Polkit-initiated cancellation in the native backend tested with simulated sessions;
   real Polkit and PAM validation remains outstanding
 - Safe cancellation remains unresolved: interrupting the helper in a real
@@ -54,6 +67,18 @@ and the project follows [Semantic Versioning](https://semver.org/).
 
 ### Planned
 - Further accessibility testing with screen readers and keyboard navigation
+
+### Proposed roadmap
+- **0.3.0:** Investigate PAM cancellation and test failures and cancellation
+  with a disposable account.
+- **0.4.0:** Improve accessibility and validate with screen readers.
+- **0.5.0:** Improve installation, uninstallation and desktop session integration.
+- **0.6.0:** Expand tests for queues, unexpected shutdowns and communication errors.
+- **0.7.0:** Improve translations and error messages.
+- **0.8.0:** Test compatibility across distributions and desktop environments.
+- **0.9.0:** Prepare a release candidate, fix issues and complete documentation.
+- **1.0.0:** Release after authentication, cancellation, installation and
+  recovery have been verified.
 
 ## [v0.1.0] - 2024-11-28 - Initial Release
 
@@ -80,7 +105,8 @@ and the project follows [Semantic Versioning](https://semver.org/).
 - Passwords are not logged or echoed to terminal
 
 ### Known Limitations
-- Terminal-based UI only (GTK4 coming in v0.2.0)
+- The Rust agent used a terminal interface; a separate Python/PyQt6 interface
+  was also available
 - No configuration file support
 - No authentication caching
 - Single threaded Polkit response handling (async internally)
@@ -123,13 +149,18 @@ Todos los cambios notables en este proyecto serán documentados en este archivo.
 El formato está basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.0.0/),
 y este proyecto sigue [Semantic Versioning](https://semver.org/lang/es/).
 
-### [Sin publicar] - v0.2.0
+### [v0.2.0] - Sin publicar
 
 #### Añadido
 - Diálogo GTK4 Python/PyGObject con estilo BlackHill y contraseña oculta.
 - Listener y sesión Polkit nativos en Rust conectados a Python/GTK4.
+- Integración de las API oficiales `PolkitAgentListener` y
+  `PolkitAgentSession`, con cancelación y finalización única por solicitud.
+- Comunicación JSON por tuberías privadas entre el agente Rust y el diálogo Python.
 - Cola del backend nativo: una solicitud activa y hasta ocho
   pendientes, con cancelación independiente y rechazo explícito al llenarse.
+- Hasta tres intentos de autenticación; cancelar una solicitud en cola no
+  inicia una sesión PAM.
 - Cierre del agente nativo con SIGINT y SIGTERM.
 - Guía de desarrollo para la integración GTK4 (`DEVELOPMENT.md`).
 - Pruebas de instalación preparada para contenidos, permisos y rutas de destino.
@@ -138,6 +169,8 @@ y este proyecto sigue [Semantic Versioning](https://semver.org/lang/es/).
 - Textos del diálogo en español e inglés según el idioma del sistema, con
   inglés como alternativa y mensajes de Polkit sin modificar.
 - Pruebas unitarias y de integración GTK para traducción, teclado y respuestas.
+- Pruebas simuladas de reintentos, cancelación, resultados tardíos y cola;
+  pruebas de registro y cierre con D-Bus privado.
 
 #### Cambiado
 - Rust gestiona la conexión con la API oficial de Polkit y las sesiones de
@@ -148,14 +181,20 @@ y este proyecto sigue [Semantic Versioning](https://semver.org/lang/es/).
   evitar modernizaciones innecesarias, sin impedir correcciones ni
   actualizaciones de seguridad necesarias.
 - El instalador copia el binario Rust, el diálogo Python y los recursos GTK4.
+- Versiones de Cargo y del paquete Python actualizadas a 0.2.0.
 
 #### Eliminado
 - Rutas anteriores de terminal, zbus y Python/PyQt6.
 
+#### Seguridad
+- Las contraseñas no se escriben en los registros; cancelar el diálogo descarta
+  el texto introducido.
+- El agente no modifica las políticas de Polkit ni PAM.
+
 #### En progreso
 - Una prueba con cuenta desechable informó de autorización real exitosa y se
-  observó actividad del auxiliar. Faltan pruebas de cancelación y contraseña
-  incorrecta.
+  observó actividad del auxiliar; el contador de fallos estaba vacío antes y
+  después. Faltan pruebas de cancelación y contraseña incorrecta.
 - Cancelación iniciada por Polkit probada con sesiones simuladas en el backend
   nativo; falta validarla con Polkit y PAM reales.
 - La cancelación segura sigue pendiente: interrumpir el auxiliar en una prueba
@@ -169,6 +208,18 @@ y este proyecto sigue [Semantic Versioning](https://semver.org/lang/es/).
 
 #### Planeado
 - Más pruebas de accesibilidad con teclado y lectores de pantalla.
+
+#### Hoja de ruta propuesta
+- **0.3.0:** Investigar la cancelación PAM y probar errores y cancelaciones con
+  una cuenta desechable.
+- **0.4.0:** Mejorar la accesibilidad y validar con lectores de pantalla.
+- **0.5.0:** Mejorar la instalación, desinstalación e integración con sesiones gráficas.
+- **0.6.0:** Ampliar las pruebas de colas, cierres inesperados y errores de comunicación.
+- **0.7.0:** Mejorar las traducciones y los mensajes de error.
+- **0.8.0:** Probar la compatibilidad con distintas distribuciones y escritorios.
+- **0.9.0:** Preparar una versión candidata, corregir fallos y completar la documentación.
+- **1.0.0:** Publicar tras verificar la autenticación, cancelación, instalación
+  y recuperación.
 
 ### [v0.1.0] - 2024-11-28 - Lanzamiento inicial
 
@@ -194,7 +245,8 @@ y este proyecto sigue [Semantic Versioning](https://semver.org/lang/es/).
 - Las contraseñas no se registran ni se muestran en la terminal.
 
 #### Limitaciones conocidas
-- Interfaz solo de terminal en Rust (GTK4 en v0.2.0).
+- El agente Rust usaba una interfaz de terminal; también existía una interfaz
+  separada en Python/PyQt6.
 - Sin archivo de configuración ni caché de autenticación.
 - Procesamiento de respuestas Polkit en un solo hilo, con funcionamiento interno asíncrono.
 
