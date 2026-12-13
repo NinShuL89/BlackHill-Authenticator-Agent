@@ -19,6 +19,8 @@
 Rust has no GTK4 dependencies or graphical implementation; `src/ui/mod.rs` is
 only the process and JSON protocol bridge to the Python interface. GLib and GIO
 remain Rust dependencies for the official Polkit API.
+Future updates should keep this architecture simple and avoid unnecessary
+modernization while allowing necessary fixes and security updates.
 
 The official API uses the system's authentication stack, including PAM when
 configured. The agent does not change PAM policy. Rust uses `/usr/bin/python3
@@ -34,12 +36,10 @@ cancellation, late results and queue behavior. A private D-Bus test covers
 registration, unsupported identities and SIGINT/SIGTERM shutdown without
 starting PAM. GTK tests use Xvfb.
 
-On 2026-11-28, the now-retired Rust/GTK4 backend was tested in a real session:
-successful authorization, dialog cancellation and success after two failures
-were observed. This does not validate the current implementation. Interrupting
-the helper in another real test recorded PAM failures and can lock an account.
-An isolated PAM test with temporary configuration and a separate counter
-confirmed that three failures can cause a lockout; it did not test Polkit.
+Interrupting the helper in an earlier real test recorded PAM failures and can
+lock an account. An isolated PAM test with temporary configuration and a
+separate counter confirmed that three failures can cause a lockout; it did not
+test Polkit.
 
 [polkit-org/polkit#713](https://github.com/polkit-org/polkit/issues/713)
 reports cancellation counted as a failure with a socket-activated helper and
@@ -131,6 +131,9 @@ Rust no tiene dependencias GTK4 ni implementa la interfaz gráfica;
 `src/ui/mod.rs` solo conecta el proceso y el protocolo JSON con la interfaz
 Python. GLib y GIO siguen siendo dependencias de Rust para la API oficial de
 Polkit.
+Las próximas actualizaciones deben mantener esta arquitectura sencilla y evitar
+modernizaciones innecesarias, sin impedir correcciones ni actualizaciones de
+seguridad necesarias.
 
 La API oficial usa el sistema de autenticación, incluido PAM cuando está
 configurado. El agente no cambia la política PAM. Rust usa `/usr/bin/python3
@@ -146,12 +149,9 @@ cancelación, resultados tardíos y la cola. Una prueba con D-Bus privado cubre
 registro, identidades no admitidas y cierre con SIGINT/SIGTERM sin iniciar PAM.
 Las pruebas GTK usan Xvfb.
 
-El 2026-11-28 se probó en una sesión real el backend Rust/GTK4 ya retirado:
-se observaron autorización exitosa, cancelación desde el diálogo y éxito tras
-dos fallos. Esto no valida la implementación actual. En otra prueba real,
-interrumpir el auxiliar registró fallos PAM y puede bloquear una cuenta. Una
-prueba PAM aislada con configuración temporal y contador separado confirmó que
-tres fallos pueden bloquear; no probó Polkit.
+En una prueba real anterior, interrumpir el auxiliar registró fallos PAM y
+puede bloquear una cuenta. Una prueba PAM aislada con configuración temporal
+y contador separado confirmó que tres fallos pueden bloquear; no probó Polkit.
 
 [polkit-org/polkit#713](https://github.com/polkit-org/polkit/issues/713)
 describe cancelaciones contabilizadas como fallos con el auxiliar activado por

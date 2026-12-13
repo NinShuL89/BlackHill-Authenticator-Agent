@@ -16,6 +16,9 @@ Está en desarrollo; la versión del paquete es **0.1.0**.
 - Ambos procesos intercambian la solicitud y la respuesta mediante tuberías
   privadas. Las contraseñas no se escriben en los registros.
 
+Las próximas actualizaciones mantendrán esta arquitectura sencilla, evitando
+modernizaciones innecesarias sin impedir correcciones ni mejoras de seguridad.
+
 El agente no reemplaza `polkitd`, no cambia las políticas de Polkit ni PAM y no
 autoriza operaciones por sí mismo. Atiende una solicitud a la vez, mantiene
 hasta ocho en espera y permite hasta tres intentos por solicitud.
@@ -27,8 +30,8 @@ validado con una autenticación y cancelación reales de Polkit/PAM**. Úsala so
 en un entorno aislado hasta completar esa validación. Las pruebas simuladas y
 un D-Bus privado no demuestran el comportamiento real de PAM.
 
-Interrumpir un auxiliar de Polkit registró fallos PAM en una prueba anterior de
-la implementación retirada. Las cancelaciones podrían bloquear temporalmente la
+Interrumpir un auxiliar de Polkit registró fallos PAM en una prueba anterior.
+Las cancelaciones podrían bloquear temporalmente la
 cuenta según la política del sistema. [polkit-org/polkit#713](https://github.com/polkit-org/polkit/issues/713)
 describe un problema relacionado y la [corrección propuesta](https://github.com/polkit-org/polkit/pull/719)
 sigue abierta. No se ha comprobado si el paquete local está afectado o
@@ -101,6 +104,9 @@ under development; the package version is **0.1.0**.
 - The processes exchange prompts and responses through private pipes.
   Passwords are not written to logs.
 
+Future updates will keep this architecture simple, avoiding unnecessary
+modernization while allowing fixes and security improvements.
+
 The agent does not replace `polkitd`, change Polkit or PAM policy, or authorize
 operations itself. It handles one request at a time, queues up to eight, and
 allows up to three attempts per request.
@@ -112,8 +118,8 @@ authentication and cancellation have not yet been validated**. Use it only in
 an isolated environment until that validation is complete. Simulated tests and
 a private D-Bus do not demonstrate real PAM behavior.
 
-Interrupting a Polkit helper recorded PAM failures in an earlier test of the
-retired implementation. Cancellation could temporarily lock an account,
+Interrupting a Polkit helper recorded PAM failures in an earlier test.
+Cancellation could temporarily lock an account,
 depending on system policy. [polkit-org/polkit#713](https://github.com/polkit-org/polkit/issues/713)
 describes a related issue and its [proposed fix](https://github.com/polkit-org/polkit/pull/719)
 is still open. Whether the local package is affected or patched has not been

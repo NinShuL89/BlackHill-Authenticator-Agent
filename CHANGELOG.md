@@ -21,16 +21,20 @@ and the project follows [Semantic Versioning](https://semver.org/).
 - Staged installation tests for file contents, permissions and destination paths
 
 ### Changed
-- Python GTK4 and official Rust Polkit are the only execution path; package
-  version remains 0.1.0 and real Polkit/PAM validation is outstanding
+- Rust handles the official Polkit connection and authentication sessions;
+  Python/PyGObject implements the entire GTK4 graphical interface. This is the
+  only execution path; package version remains 0.1.0 and real Polkit/PAM
+  validation is outstanding
+- Future updates should preserve this simple architecture and avoid
+  modernization for its own sake, while allowing necessary fixes and security
+  updates
 - The installer deploys the Rust binary, Python prompt and GTK4 assets
 
 ### Removed
-- Previous Rust GTK4, terminal, zbus and Python/PyQt6 execution paths
+- Previous terminal, zbus and Python/PyQt6 execution paths
 
 ### In Progress
-- Real-session Polkit validation of the current architecture; earlier successful
-  authorization and dialog cancellation tests used the retired Rust GTK4 backend
+- Real-session Polkit validation of the current architecture
 - Polkit-initiated cancellation in the native backend tested with simulated sessions;
   real Polkit and PAM validation remains outstanding
 - Safe cancellation remains unresolved: interrupting the helper in a real
@@ -127,16 +131,20 @@ y este proyecto sigue [Semantic Versioning](https://semver.org/lang/es/).
 - Pruebas de instalación preparada para contenidos, permisos y rutas de destino.
 
 #### Cambiado
-- Python GTK4 y Polkit oficial en Rust son la única ruta de ejecución; el
-  paquete sigue en 0.1.0 y falta la validación real de Polkit/PAM.
+- Rust gestiona la conexión con la API oficial de Polkit y las sesiones de
+  autenticación; Python/PyGObject implementa toda la interfaz gráfica GTK4.
+  Es la única ruta de ejecución; el paquete sigue en 0.1.0 y falta la
+  validación real de Polkit/PAM.
+- Las próximas actualizaciones deben conservar esta arquitectura sencilla y
+  evitar modernizaciones innecesarias, sin impedir correcciones ni
+  actualizaciones de seguridad necesarias.
 - El instalador copia el binario Rust, el diálogo Python y los recursos GTK4.
 
 #### Eliminado
-- Rutas anteriores de GTK4 en Rust, terminal, zbus y Python/PyQt6.
+- Rutas anteriores de terminal, zbus y Python/PyQt6.
 
 #### En progreso
-- Validación con Polkit en sesión real de la arquitectura actual; las pruebas
-  anteriores de autorización y cancelación usaron el backend Rust GTK4 retirado.
+- Validación con Polkit en sesión real de la arquitectura actual.
 - Cancelación iniciada por Polkit probada con sesiones simuladas en el backend
   nativo; falta validarla con Polkit y PAM reales.
 - La cancelación segura sigue pendiente: interrumpir el auxiliar en una prueba

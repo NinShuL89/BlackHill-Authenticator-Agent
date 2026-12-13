@@ -6,6 +6,10 @@
 
 ¡Gracias por tu interés en contribuir al BlackHill Authenticator Agent!
 
+Mantén la arquitectura sencilla: Rust gestiona Polkit y Python/PyGObject toda
+la interfaz GTK4. Evita modernizaciones innecesarias sin impedir correcciones
+ni actualizaciones de seguridad necesarias.
+
 ## Normas de Código
 
 ### Rust
@@ -183,6 +187,10 @@ Las contribuciones están bajo GNU GPL-3.0-or-later.
 ## English
 
 Thank you for your interest in contributing to BlackHill Authenticator Agent!
+
+Keep the architecture simple: Rust handles Polkit and Python/PyGObject owns
+the entire GTK4 interface. Avoid unnecessary modernization while allowing
+necessary fixes and security updates.
 
 ### Code standards
 
