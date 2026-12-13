@@ -981,7 +981,9 @@ mod tests {
                     .output()
                     .expect("xwininfo failed");
                 assert!(output.status.success());
-                if String::from_utf8_lossy(&output.stdout).contains("\"BlackHill Authentication\"")
+                let windows = String::from_utf8_lossy(&output.stdout);
+                if windows.contains("\"BlackHill Authentication\"")
+                    || windows.contains("\"Autenticación de BlackHill\"")
                 {
                     controller_cancellable.cancel();
                     return;
@@ -1025,7 +1027,10 @@ mod tests {
                 .output()
                 .expect("xwininfo failed");
             assert!(output.status.success());
-            if !String::from_utf8_lossy(&output.stdout).contains("\"BlackHill Authentication\"") {
+            let windows = String::from_utf8_lossy(&output.stdout);
+            if !windows.contains("\"BlackHill Authentication\"")
+                && !windows.contains("\"Autenticación de BlackHill\"")
+            {
                 break;
             }
             assert!(

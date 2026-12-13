@@ -144,7 +144,7 @@ d = x.XOpenDisplay(os.environ["DISPLAY"].encode())
 assert d
 for _ in range(100):
     s = subprocess.check_output(["xwininfo", "-root", "-tree"], text=True)
-    m = re.search(r'(0x[0-9a-f]+) "BlackHill Authentication"', s)
+    m = re.search(r'(0x[0-9a-f]+) "(?:BlackHill Authentication|Autenticación de BlackHill)"', s)
     if m:
         info = subprocess.check_output(["xwininfo", "-id", m.group(1)], text=True)
         if "Map State: IsViewable" not in info:
@@ -195,7 +195,9 @@ else:
                 .await
                 .expect("could not run xwininfo");
             assert!(output.status.success(), "xwininfo failed");
-            String::from_utf8_lossy(&output.stdout).contains("\"BlackHill Authentication\"")
+            let windows = String::from_utf8_lossy(&output.stdout);
+            windows.contains("\"BlackHill Authentication\"")
+                || windows.contains("\"Autenticación de BlackHill\"")
         }
 
         let script =
@@ -257,7 +259,9 @@ else:
                     .await
                     .expect("could not run xwininfo");
                 assert!(output.status.success());
-                if String::from_utf8_lossy(&output.stdout).contains("\"BlackHill Authentication\"")
+                let windows = String::from_utf8_lossy(&output.stdout);
+                if windows.contains("\"BlackHill Authentication\"")
+                    || windows.contains("\"Autenticación de BlackHill\"")
                 {
                     break;
                 }
@@ -281,6 +285,8 @@ else:
             .await
             .expect("could not run xwininfo");
         assert!(output.status.success());
-        assert!(!String::from_utf8_lossy(&output.stdout).contains("\"BlackHill Authentication\""));
+        let windows = String::from_utf8_lossy(&output.stdout);
+        assert!(!windows.contains("\"BlackHill Authentication\""));
+        assert!(!windows.contains("\"Autenticación de BlackHill\""));
     }
 }

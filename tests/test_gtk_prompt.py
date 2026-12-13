@@ -7,13 +7,14 @@ import re
 import subprocess
 import time
 import unittest
+from unittest.mock import patch
 
 import gi
 
 gi.require_version("Gtk", "4.0")
 from gi.repository import Gtk
 
-from blackhill_auth.gtk_prompt import create_dialog
+from blackhill_auth.gtk_prompt import create_dialog, interface_text
 
 
 class GtkPromptTests(unittest.TestCase):
@@ -59,7 +60,59 @@ class GtkPromptTests(unittest.TestCase):
         self.assertEqual(answers, [None])
         self.assertEqual(entry.get_text(), "")
 
+    def test_entry_has_accessible_prompt_label(self):
+        dialog, entry = create_dialog(self.prompt(), lambda _answer: None)
+        try:
+            self.assertTrue(Gtk.test_accessible_has_property(entry, Gtk.AccessibleProperty.LABEL))
+        finally:
+            dialog.destroy()
+
+    def test_language_selection_and_fallback(self):
+        self.assertEqual(interface_text(["es_MX.UTF-8", "C"])["cancel"], "_Cancelar")
+        self.assertEqual(interface_text(["fr_FR", "en_US", "es"])["cancel"], "_Cancel")
+        self.assertEqual(interface_text(["fr_FR", "C"])["cancel"], "_Cancel")
+        self.assertEqual(interface_text(["C", "es"])["cancel"], "_Cancel")
+
+    def test_spanish_dialog_preserves_polkit_messages(self):
+        prompt = self.prompt()
+        prompt["message"] = "Message from Polkit"
+        prompt["notice"] = "Notice from Polkit"
+        prompt["prompt"] = "Polkit prompt:"
+        with patch("blackhill_auth.gtk_prompt.GLib.get_language_names", return_value=["es_ES", "C"]):
+            dialog, entry = create_dialog(prompt, lambda _answer: None)
+        try:
+            self.assertEqual(dialog.get_title(), "Autenticación de BlackHill")
+            self.assertEqual(
+                dialog.get_widget_for_response(Gtk.ResponseType.CANCEL).get_label(), "_Cancelar"
+            )
+            self.assertEqual(
+                dialog.get_widget_for_response(Gtk.ResponseType.OK).get_label(), "_Autenticar"
+            )
+            children = []
+            child = dialog.get_content_area().get_first_child()
+            while child is not None:
+                if isinstance(child, Gtk.Label):
+                    children.append(child.get_label())
+                child = child.get_next_sibling()
+            self.assertIn("Autenticación requerida", children)
+            self.assertIn("Acción: test.action", children)
+            self.assertIn("Usuario: test-user", children)
+            for key in ("message", "notice", "prompt"):
+                self.assertIn(prompt[key], children)
+            self.assertFalse(entry.get_visibility())
+        finally:
+            dialog.destroy()
+
     def test_subprocess_protocol_on_cancel(self):
+        self.check_subprocess_keys([0xFF1B])
+
+    def test_tab_to_cancel_button_and_activate_with_space(self):
+        self.check_subprocess_keys([0xFF09, 0x20])
+
+    def test_spanish_subprocess_submit_with_enter(self):
+        self.check_subprocess_keys([0xFF0D], language="es", answer="")
+
+    def check_subprocess_keys(self, keys, language="en", answer=None):
         x11 = ctypes.CDLL(ctypes.util.find_library("X11"))
         xtst = ctypes.CDLL(ctypes.util.find_library("Xtst"))
         x11.XOpenDisplay.argtypes = [ctypes.c_char_p]
@@ -80,6 +133,7 @@ class GtkPromptTests(unittest.TestCase):
             ["/usr/bin/python3", "-I", str(script)],
             stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.PIPE,
             text=True,
+            env={**os.environ, "LANGUAGE": language},
         )
         try:
             child.stdin.write(json.dumps(self.prompt()))
@@ -90,7 +144,10 @@ class GtkPromptTests(unittest.TestCase):
                 listing = subprocess.run(
                     ["xwininfo", "-root", "-tree"], check=True, capture_output=True, text=True
                 ).stdout
-                match = re.search(r'(0x[0-9a-f]+) "BlackHill Authentication"', listing)
+                title = (
+                    "Autenticación de BlackHill" if language == "es" else "BlackHill Authentication"
+                )
+                match = re.search(r'(0x[0-9a-f]+) "' + re.escape(title) + r'"', listing)
                 if match:
                     info = subprocess.run(
                         ["xwininfo", "-id", match.group(1)],
@@ -102,15 +159,16 @@ class GtkPromptTests(unittest.TestCase):
                 time.sleep(0.05)
             self.assertIsNotNone(window, "GTK subprocess did not show a window")
             x11.XSetInputFocus(display, window, 1, 0)
-            key = x11.XKeysymToKeycode(display, 0xFF1B)
-            xtst.XTestFakeKeyEvent(display, key, 1, 0)
-            xtst.XTestFakeKeyEvent(display, key, 0, 0)
+            for keysym in keys:
+                key = x11.XKeysymToKeycode(display, keysym)
+                xtst.XTestFakeKeyEvent(display, key, 1, 0)
+                xtst.XTestFakeKeyEvent(display, key, 0, 0)
             x11.XFlush(display)
             child.wait(timeout=10)
             error_output = child.stderr.read()
             self.assertEqual(child.returncode, 0, error_output)
             self.assertNotIn("Failed to parse", error_output)
-            self.assertIsNone(json.loads(child.stdout.read()))
+            self.assertEqual(json.loads(child.stdout.read()), answer)
         finally:
             if child.poll() is None:
                 child.kill()

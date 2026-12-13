@@ -5,7 +5,7 @@
 ## Español
 
 BlackHill Authenticator Agent es un agente de autenticación Polkit para Linux.
-Está en desarrollo; la versión del paquete es **0.1.0**.
+Está en desarrollo; la versión del paquete es **0.2.0**.
 
 ### Arquitectura
 
@@ -19,16 +19,26 @@ Está en desarrollo; la versión del paquete es **0.1.0**.
 Las próximas actualizaciones mantendrán esta arquitectura sencilla, evitando
 modernizaciones innecesarias sin impedir correcciones ni mejoras de seguridad.
 
+El diálogo permite cancelar con Escape o con Tab y Espacio, y expone la
+pregunta como etiqueta accesible del campo. Aún falta validarlo con un lector
+de pantalla real.
+
+Los textos propios del diálogo están disponibles en español e inglés según las
+preferencias de idioma del sistema; se usa inglés si no hay un idioma
+compatible. Los mensajes recibidos de Polkit se muestran sin modificarlos.
+
 El agente no reemplaza `polkitd`, no cambia las políticas de Polkit ni PAM y no
 autoriza operaciones por sí mismo. Atiende una solicitud a la vez, mantiene
 hasta ocho en espera y permite hasta tres intentos por solicitud.
 
 ### Estado y advertencia
 
-La arquitectura actual es la única ruta de ejecución, pero **todavía no se ha
-validado con una autenticación y cancelación reales de Polkit/PAM**. Úsala solo
-en un entorno aislado hasta completar esa validación. Las pruebas simuladas y
-un D-Bus privado no demuestran el comportamiento real de PAM.
+En una prueba real con una cuenta desechable se informó de una autorización
+exitosa; se observó la ejecución del auxiliar Polkit para esa cuenta. **La
+cancelación real y el comportamiento ante contraseñas incorrectas siguen sin
+validar.** Usa el agente solo en un entorno aislado hasta completar esa
+validación. Las pruebas simuladas y un D-Bus privado no demuestran el
+comportamiento real de PAM.
 
 Interrumpir un auxiliar de Polkit registró fallos PAM en una prueba anterior.
 Las cancelaciones podrían bloquear temporalmente la
@@ -93,7 +103,7 @@ detalles en [DEVELOPMENT.md](./DEVELOPMENT.md) y el historial de versiones en
 ## English
 
 BlackHill Authenticator Agent is a Linux Polkit authentication agent. It is
-under development; the package version is **0.1.0**.
+under development; the package version is **0.2.0**.
 
 ### Architecture
 
@@ -107,16 +117,25 @@ under development; the package version is **0.1.0**.
 Future updates will keep this architecture simple, avoiding unnecessary
 modernization while allowing fixes and security improvements.
 
+The dialog supports cancellation with Escape or Tab and Space, and exposes
+the prompt as the input's accessible label. Testing with a real screen reader
+is still pending.
+
+The dialog's own text is available in English and Spanish according to the
+system language preferences, falling back to English. Messages received from
+Polkit are displayed unchanged.
+
 The agent does not replace `polkitd`, change Polkit or PAM policy, or authorize
 operations itself. It handles one request at a time, queues up to eight, and
 allows up to three attempts per request.
 
 ### Status and warning
 
-The current architecture is the only execution path, but **real Polkit/PAM
-authentication and cancellation have not yet been validated**. Use it only in
-an isolated environment until that validation is complete. Simulated tests and
-a private D-Bus do not demonstrate real PAM behavior.
+A real test with a disposable account reported successful authorization, and
+the Polkit helper was observed running for that account. **Real cancellation
+and incorrect-password behavior remain unvalidated.** Use the agent only in an
+isolated environment until validation is complete. Simulated tests and a
+private D-Bus do not demonstrate real PAM behavior.
 
 Interrupting a Polkit helper recorded PAM failures in an earlier test.
 Cancellation could temporarily lock an account,

@@ -11,8 +11,39 @@ gi.require_version("Gdk", "4.0")
 from gi.repository import Gdk, GdkPixbuf, GLib, Gtk
 
 
+TEXT = {
+    "en": {
+        "title": "BlackHill Authentication",
+        "heading": "Authentication Required",
+        "action": "Action: {action}",
+        "user": "User: {user}",
+        "cancel": "_Cancel",
+        "authenticate": "_Authenticate",
+    },
+    "es": {
+        "title": "Autenticación de BlackHill",
+        "heading": "Autenticación requerida",
+        "action": "Acción: {action}",
+        "user": "Usuario: {user}",
+        "cancel": "_Cancelar",
+        "authenticate": "_Autenticar",
+    },
+}
+
+
+def interface_text(languages):
+    for language in languages:
+        code = language.split(".", 1)[0].split("@", 1)[0].replace("-", "_").split("_", 1)[0]
+        if code.lower() in TEXT:
+            return TEXT[code.lower()]
+        if code in ("C", "POSIX"):
+            break
+    return TEXT["en"]
+
+
 def create_dialog(prompt, complete):
-    dialog = Gtk.Dialog(title="BlackHill Authentication", modal=True, default_width=480)
+    strings = interface_text(GLib.get_language_names())
+    dialog = Gtk.Dialog(title=strings["title"], modal=True, default_width=480)
     dialog.add_css_class("blackhill-auth")
     content = dialog.get_content_area()
     content.set_orientation(Gtk.Orientation.VERTICAL)
@@ -38,10 +69,10 @@ def create_dialog(prompt, complete):
         print(f"BlackHill logo not found: {logo}", file=sys.stderr)
 
     for text, css_class in (
-        ("Authentication Required", "blackhill-title"),
+        (strings["heading"], "blackhill-title"),
         (prompt["message"], "blackhill-message"),
-        (f"Action: {prompt['action']}", "blackhill-action"),
-        (f"User: {prompt['user']}", "blackhill-user"),
+        (strings["action"].format(action=prompt["action"]), "blackhill-action"),
+        (strings["user"].format(user=prompt["user"]), "blackhill-user"),
         (prompt["notice"], "blackhill-notice"),
     ):
         if text:
@@ -54,13 +85,16 @@ def create_dialog(prompt, complete):
     content.append(label)
     entry = Gtk.Entry()
     entry.set_visibility(prompt["echo_on"])
+    entry.update_property([Gtk.AccessibleProperty.LABEL], [prompt["prompt"]])
     if not prompt["echo_on"]:
         entry.set_input_purpose(Gtk.InputPurpose.PASSWORD)
     entry.set_activates_default(True)
     label.set_mnemonic_widget(entry)
     content.append(entry)
-    dialog.add_button("_Cancel", Gtk.ResponseType.CANCEL).add_css_class("blackhill-cancel")
-    dialog.add_button("_Authenticate", Gtk.ResponseType.OK).add_css_class("blackhill-authenticate")
+    dialog.add_button(strings["cancel"], Gtk.ResponseType.CANCEL).add_css_class("blackhill-cancel")
+    dialog.add_button(strings["authenticate"], Gtk.ResponseType.OK).add_css_class(
+        "blackhill-authenticate"
+    )
     dialog.set_default_response(Gtk.ResponseType.OK)
 
     finished = False

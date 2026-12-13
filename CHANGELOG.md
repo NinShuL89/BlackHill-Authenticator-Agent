@@ -19,12 +19,17 @@ and the project follows [Semantic Versioning](https://semver.org/).
 - SIGINT and SIGTERM shutdown for the native agent
 - Development guide (DEVELOPMENT.md) for GTK4 integration
 - Staged installation tests for file contents, permissions and destination paths
+- The authentication input exposes the prompt as an accessibility label;
+  keyboard cancellation is covered by a GTK integration test
+- English and Spanish dialog text selected from system language preferences,
+  with English fallback and unchanged Polkit messages
+- GTK unit and integration tests for translation, keyboard input and responses
 
 ### Changed
 - Rust handles the official Polkit connection and authentication sessions;
   Python/PyGObject implements the entire GTK4 graphical interface. This is the
-  only execution path; package version remains 0.1.0 and real Polkit/PAM
-  validation is outstanding
+  only execution path; package version is 0.2.0 and further real
+  Polkit/PAM validation is outstanding
 - Future updates should preserve this simple architecture and avoid
   modernization for its own sake, while allowing necessary fixes and security
   updates
@@ -34,7 +39,8 @@ and the project follows [Semantic Versioning](https://semver.org/).
 - Previous terminal, zbus and Python/PyQt6 execution paths
 
 ### In Progress
-- Real-session Polkit validation of the current architecture
+- A disposable-account test reported successful real authorization; helper
+  activity was observed. Cancellation and wrong-password tests remain pending
 - Polkit-initiated cancellation in the native backend tested with simulated sessions;
   real Polkit and PAM validation remains outstanding
 - Safe cancellation remains unresolved: interrupting the helper in a real
@@ -42,14 +48,12 @@ and the project follows [Semantic Versioning](https://semver.org/).
 - Upstream [polkit-org/polkit#713](https://github.com/polkit-org/polkit/issues/713)
   reports a related cancellation failure; its proposed fix is still open and
   applicability to the local installation remains unverified
-- Real Polkit validation of the Python GTK4 prompt
+- Further real Polkit validation of the Python GTK4 prompt
 - Desktop entry validation reports an unregistered `OnlyShowIn=Qtile` value;
   compatibility remains to be verified
 
 ### Planned
-- Accessibility features (keyboard navigation, screen readers)
-- Internationalization (i18n) support
-- UI unit and integration tests
+- Further accessibility testing with screen readers and keyboard navigation
 
 ## [v0.1.0] - 2024-11-28 - Initial Release
 
@@ -129,12 +133,17 @@ y este proyecto sigue [Semantic Versioning](https://semver.org/lang/es/).
 - Cierre del agente nativo con SIGINT y SIGTERM.
 - Guía de desarrollo para la integración GTK4 (`DEVELOPMENT.md`).
 - Pruebas de instalación preparada para contenidos, permisos y rutas de destino.
+- El campo de autenticación expone la pregunta como etiqueta de accesibilidad;
+  una prueba de integración GTK comprueba la cancelación con teclado.
+- Textos del diálogo en español e inglés según el idioma del sistema, con
+  inglés como alternativa y mensajes de Polkit sin modificar.
+- Pruebas unitarias y de integración GTK para traducción, teclado y respuestas.
 
 #### Cambiado
 - Rust gestiona la conexión con la API oficial de Polkit y las sesiones de
   autenticación; Python/PyGObject implementa toda la interfaz gráfica GTK4.
-  Es la única ruta de ejecución; el paquete sigue en 0.1.0 y falta la
-  validación real de Polkit/PAM.
+  Es la única ruta de ejecución; el paquete es 0.2.0 y falta completar
+  la validación real de Polkit/PAM.
 - Las próximas actualizaciones deben conservar esta arquitectura sencilla y
   evitar modernizaciones innecesarias, sin impedir correcciones ni
   actualizaciones de seguridad necesarias.
@@ -144,7 +153,9 @@ y este proyecto sigue [Semantic Versioning](https://semver.org/lang/es/).
 - Rutas anteriores de terminal, zbus y Python/PyQt6.
 
 #### En progreso
-- Validación con Polkit en sesión real de la arquitectura actual.
+- Una prueba con cuenta desechable informó de autorización real exitosa y se
+  observó actividad del auxiliar. Faltan pruebas de cancelación y contraseña
+  incorrecta.
 - Cancelación iniciada por Polkit probada con sesiones simuladas en el backend
   nativo; falta validarla con Polkit y PAM reales.
 - La cancelación segura sigue pendiente: interrumpir el auxiliar en una prueba
@@ -152,14 +163,12 @@ y este proyecto sigue [Semantic Versioning](https://semver.org/lang/es/).
 - [polkit-org/polkit#713](https://github.com/polkit-org/polkit/issues/713)
   describe un fallo relacionado; su corrección propuesta sigue abierta y no se
   ha verificado si afecta a la instalación local.
-- Validación del diálogo GTK4 en Python frente a Polkit real.
+- Más validación del diálogo GTK4 en Python frente a Polkit real.
 - El validador del archivo de escritorio informa de que `OnlyShowIn=Qtile` no
   está registrado; queda por comprobar su compatibilidad.
 
 #### Planeado
-- Accesibilidad: navegación por teclado y lectores de pantalla.
-- Internacionalización (i18n).
-- Pruebas unitarias y de integración de la interfaz.
+- Más pruebas de accesibilidad con teclado y lectores de pantalla.
 
 ### [v0.1.0] - 2024-11-28 - Lanzamiento inicial
 

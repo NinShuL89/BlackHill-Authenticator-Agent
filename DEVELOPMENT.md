@@ -30,11 +30,19 @@ override this with the absolute `BLACKHILL_GTK_PROMPT` path.
 
 ### Validation and limitations
 
-The native backend and Python dialog have **not** been validated with real
-Polkit authentication or cancellation. Simulated sessions cover retries,
+Real cancellation and incorrect-password behavior have **not** been validated
+with the current native backend and Python dialog. Simulated sessions cover retries,
 cancellation, late results and queue behavior. A private D-Bus test covers
 registration, unsupported identities and SIGINT/SIGTERM shutdown without
 starting PAM. GTK tests use Xvfb.
+
+On 2026-12-13, a disposable account in a separate graphical session on the
+host used the staged release agent and a temporary Polkit `auth_self` test
+action. The user reported that the agent registered and authorization was
+granted. The journal showed a helper instance for the test account's UID, and
+its `faillock` tally was empty both before and after the test. This was not an
+isolated system; no PAM policy was changed. The report and helper activity do
+not validate cancellation, wrong passwords, or other PAM configurations.
 
 Interrupting the helper in an earlier real test recorded PAM failures and can
 lock an account. An isolated PAM test with temporary configuration and a
@@ -45,12 +53,12 @@ test Polkit.
 reports cancellation counted as a failure with a socket-activated helper and
 `pam_faillock`. Its [proposed fix](https://github.com/polkit-org/polkit/pull/719)
 is open and does not cover every blocked PAM module. The local package's patch
-status and the current backend's real behavior are unverified; the report does
+status and the current backend's real cancellation behavior are unverified; the report does
 not prove the cause of the earlier test.
 
 Do not change PAM policy to work around this or repeatedly test against a real
-account. Real authentication and cancellation tests require a separately
-isolated environment and explicit approval.
+account. Further real authentication and cancellation tests should use a
+separately isolated environment and require explicit approval.
 
 On 2026-11-30, the installed Arch Polkit 128-1 socket helper was exercised in
 an isolated user and mount namespace, with a synthetic account, shadow file,
@@ -143,11 +151,21 @@ puede indicar una ruta absoluta con `BLACKHILL_GTK_PROMPT`.
 
 ### Validación y limitaciones
 
-El backend nativo y el diálogo Python **no se han validado con autenticación ni
-cancelación reales de Polkit**. Las sesiones simuladas cubren reintentos,
+La cancelación real y el comportamiento ante contraseñas incorrectas **no se
+han validado** con el backend nativo y el diálogo Python actuales. Las sesiones
+simuladas cubren reintentos,
 cancelación, resultados tardíos y la cola. Una prueba con D-Bus privado cubre
 registro, identidades no admitidas y cierre con SIGINT/SIGTERM sin iniciar PAM.
 Las pruebas GTK usan Xvfb.
+
+El 2026-12-13 se usó una cuenta desechable en una sesión gráfica separada del
+anfitrión, con el agente release preparado y una acción Polkit temporal
+`auth_self`. El usuario informó que el agente se registró y la autorización fue
+concedida. El registro del sistema mostró una instancia del auxiliar para el
+UID de la cuenta de prueba y su contador `faillock` estaba vacío antes y
+después. El sistema no estaba aislado; no se modificó la política PAM. El
+resultado informado y la actividad del auxiliar no validan la cancelación, las
+contraseñas incorrectas ni otras configuraciones PAM.
 
 En una prueba real anterior, interrumpir el auxiliar registró fallos PAM y
 puede bloquear una cuenta. Una prueba PAM aislada con configuración temporal
@@ -157,12 +175,12 @@ y contador separado confirmó que tres fallos pueden bloquear; no probó Polkit.
 describe cancelaciones contabilizadas como fallos con el auxiliar activado por
 socket y `pam_faillock`. La [corrección propuesta](https://github.com/polkit-org/polkit/pull/719)
 sigue abierta y no cubre todos los módulos PAM bloqueados. No se ha verificado
-el parche del paquete local ni el comportamiento real del backend actual; el
+el parche del paquete local ni la cancelación real del backend actual; el
 informe no demuestra la causa de la prueba anterior.
 
 No cambies la política PAM para evitarlo ni hagas pruebas repetidas con una
-cuenta real. Las pruebas reales de autenticación y cancelación requieren un
-entorno aislado separado y autorización específica.
+cuenta real. Las siguientes pruebas reales de autenticación y cancelación
+deben usar un entorno aislado separado y requieren autorización específica.
 
 El 2026-11-30 se probó el auxiliar por socket de Arch Polkit 128-1 en un espacio
 aislado de usuario y montajes, con cuenta y archivo shadow ficticios, una copia
