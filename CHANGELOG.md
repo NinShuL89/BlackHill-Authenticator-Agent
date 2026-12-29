@@ -16,10 +16,10 @@ and the project follows [Semantic Versioning](https://semver.org/).
   of a multi-step session. These tests do not start PAM.
 
 ### In Progress
-- Real cancellation and failure accounting remain unvalidated; cancelling the
-  Polkit helper may still count as a PAM failure.
+- Real cancellation has been tested; PAM failure accounting after cancelling
+  remains under investigation.
 
-## [v0.2.0] - Unreleased
+## [v0.2.0] - 2026-12-29
 
 ### Added
 - Python/PyGObject GTK4 prompt with BlackHill branding and hidden password input
@@ -45,8 +45,8 @@ and the project follows [Semantic Versioning](https://semver.org/).
 ### Changed
 - Rust handles the official Polkit connection and authentication sessions;
   Python/PyGObject implements the entire GTK4 graphical interface. This is the
-  only execution path; package version is 0.2.0 and further real
-  Polkit/PAM validation is outstanding
+  only execution path; package version is 0.2.0. Real Polkit/PAM authorization
+  and cancellation testing was performed before release
 - Future updates should preserve this simple architecture and avoid
   modernization for its own sake, while allowing necessary fixes and security
   updates
@@ -63,9 +63,7 @@ and the project follows [Semantic Versioning](https://semver.org/).
 ### In Progress
 - A disposable-account test reported successful real authorization; helper
   activity was observed and its failure tally was empty before and after.
-  Cancellation and wrong-password tests remain pending
-- Polkit-initiated cancellation in the native backend tested with simulated sessions;
-  real Polkit and PAM validation remains outstanding
+  Real cancellation was tested; wrong-password testing remains pending
 - Safe cancellation remains unresolved: interrupting the helper in a real
   test recorded PAM failures and can trigger account lockout
 - Upstream [polkit-org/polkit#713](https://github.com/polkit-org/polkit/issues/713)
@@ -166,10 +164,10 @@ y este proyecto sigue [Semantic Versioning](https://semver.org/lang/es/).
   pregunta de una sesión de varios pasos. Estas pruebas no inician PAM.
 
 #### En progreso
-- La cancelación real y el conteo de fallos siguen sin validar; cancelar el
-  auxiliar de Polkit todavía podría registrarse como un fallo PAM.
+- La cancelación real ya se probó; el conteo de fallos PAM después de cancelar
+  sigue bajo investigación.
 
-### [v0.2.0] - Sin publicar
+### [v0.2.0] - 2026-12-29
 
 #### Añadido
 - Diálogo GTK4 Python/PyGObject con estilo BlackHill y contraseña oculta.
@@ -195,8 +193,8 @@ y este proyecto sigue [Semantic Versioning](https://semver.org/lang/es/).
 #### Cambiado
 - Rust gestiona la conexión con la API oficial de Polkit y las sesiones de
   autenticación; Python/PyGObject implementa toda la interfaz gráfica GTK4.
-  Es la única ruta de ejecución; el paquete es 0.2.0 y falta completar
-  la validación real de Polkit/PAM.
+  Es la única ruta de ejecución; el paquete es 0.2.0. Antes de publicar se
+  probaron la autorización y la cancelación reales de Polkit/PAM.
 - Las próximas actualizaciones deben conservar esta arquitectura sencilla y
   evitar modernizaciones innecesarias, sin impedir correcciones ni
   actualizaciones de seguridad necesarias.
@@ -214,9 +212,8 @@ y este proyecto sigue [Semantic Versioning](https://semver.org/lang/es/).
 #### En progreso
 - Una prueba con cuenta desechable informó de autorización real exitosa y se
   observó actividad del auxiliar; el contador de fallos estaba vacío antes y
-  después. Faltan pruebas de cancelación y contraseña incorrecta.
-- Cancelación iniciada por Polkit probada con sesiones simuladas en el backend
-  nativo; falta validarla con Polkit y PAM reales.
+  después. La cancelación real también se probó; falta probar la contraseña
+  incorrecta.
 - La cancelación segura sigue pendiente: interrumpir el auxiliar en una prueba
   real registró fallos PAM y puede provocar un bloqueo de la cuenta.
 - [polkit-org/polkit#713](https://github.com/polkit-org/polkit/issues/713)
