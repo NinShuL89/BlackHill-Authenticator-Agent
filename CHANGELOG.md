@@ -11,17 +11,20 @@ and the project follows [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased] - v0.3.0
 
-### Added
+### Added (v0.2.0)
+
 - Simulated cancellation tests after a failed attempt and at the second prompt
   of a multi-step session. These tests do not start PAM.
 
 ### In Progress
+
 - Real cancellation has been tested; PAM failure accounting after cancelling
   remains under investigation.
 
 ## [v0.2.0] - 2026-12-29
 
 ### Added
+
 - Python/PyGObject GTK4 prompt with BlackHill branding and hidden password input
 - Native Rust Polkit listener and session connected to Python/GTK4
 - Official `PolkitAgentListener` and `PolkitAgentSession` integration,
@@ -42,7 +45,8 @@ and the project follows [Semantic Versioning](https://semver.org/).
 - Simulated tests for retries, cancellation, late results and queue behavior;
   private D-Bus tests for registration and shutdown
 
-### Changed
+### Changed (v0.2.0)
+
 - Rust handles the official Polkit connection and authentication sessions;
   Python/PyGObject implements the entire GTK4 graphical interface. This is the
   only execution path; package version is 0.2.0. Real Polkit/PAM authorization
@@ -53,14 +57,17 @@ and the project follows [Semantic Versioning](https://semver.org/).
 - The installer deploys the Rust binary, Python prompt and GTK4 assets
 - Cargo and Python package versions updated to 0.2.0
 
-### Removed
+### Removed (v0.2.0)
+
 - Previous terminal, zbus and Python/PyQt6 execution paths
 
-### Security
+### Security (v0.2.0)
+
 - Passwords are not written to logs; cancelling the dialog discards its input
 - The agent does not modify Polkit or PAM policies
 
-### In Progress
+### In Progress (v0.2.0)
+
 - A disposable-account test reported successful real authorization; helper
   activity was observed and its failure tally was empty before and after.
   Real cancellation was tested; wrong-password testing remains pending
@@ -73,10 +80,12 @@ and the project follows [Semantic Versioning](https://semver.org/).
 - Desktop entry validation reports an unregistered `OnlyShowIn=Qtile` value;
   compatibility remains to be verified
 
-### Planned
+### Planned (v0.2.0)
+
 - Further accessibility testing with screen readers and keyboard navigation
 
-### Proposed roadmap
+### Proposed roadmap (v0.2.0)
+
 - **0.3.0:** Investigate PAM cancellation and test failures and cancellation
   with a disposable account.
 - **0.4.0:** Improve accessibility and validate with screen readers.
@@ -90,7 +99,8 @@ and the project follows [Semantic Versioning](https://semver.org/).
 
 ## [v0.1.0] - 2024-11-28 - Initial Release
 
-### Added
+### Added (v0.1.0)
+
 - Initial Rust implementation of Polkit authentication agent
 - Async runtime with Tokio for concurrent authentication handling
 - D-Bus integration via zbus-polkit-agent
@@ -101,7 +111,8 @@ and the project follows [Semantic Versioning](https://semver.org/).
 - SystemD service files for automatic startup
 - Desktop file for Polkit integration
 
-### Features
+### Features (v0.1.0)
+
 - Registers as Polkit authentication agent on D-Bus
 - Receives and processes authentication requests
 - Initiates secure Polkit sessions
@@ -109,10 +120,12 @@ and the project follows [Semantic Versioning](https://semver.org/).
 - Proper error handling and reporting
 - Dialog cancellation (Polkit-initiated cancellation remains limited)
 
-### Security
+### Security (v0.1.0)
+
 - Passwords are not logged or echoed to terminal
 
-### Known Limitations
+### Known Limitations (v0.1.0)
+
 - The Rust agent used a terminal interface; a separate Python/PyQt6 interface
   was also available
 - No configuration file support
@@ -121,7 +134,8 @@ and the project follows [Semantic Versioning](https://semver.org/).
 
 ## [v0.0.1] - 2024-11-24 - Project Initialize
 
-### Added
+### Added (v0.0.1)
+
 - Project structure setup
 - Initial Cargo configuration
 - Python prototype implementation
@@ -132,22 +146,28 @@ and the project follows [Semantic Versioning](https://semver.org/).
 
 ## Format Guide
 
-### Added
+### Added (format guide)
+
 For new features.
 
-### Changed
+### Changed (format guide)
+
 For changes in existing functionality.
 
-### Deprecated
+### Deprecated (format guide)
+
 For functionality that will soon be removed.
 
-### Removed
+### Removed (format guide)
+
 For functionality that has been removed.
 
-### Fixed
+### Fixed (format guide)
+
 For bug fixes.
 
-### Security
+### Security (format guide)
+
 For security changes.
 
 ## Español
@@ -159,17 +179,20 @@ y este proyecto sigue [Semantic Versioning](https://semver.org/lang/es/).
 
 ### [Sin publicar] - v0.3.0
 
-#### Añadido
+#### Añadido (v0.3.0)
+
 - Pruebas simuladas de cancelación tras un intento fallido y en la segunda
   pregunta de una sesión de varios pasos. Estas pruebas no inician PAM.
 
-#### En progreso
+#### En progreso (v0.3.0)
+
 - La cancelación real ya se probó; el conteo de fallos PAM después de cancelar
   sigue bajo investigación.
 
-### [v0.2.0] - 2026-12-29
+### Lanzamiento [v0.2.0] - 2026-12-29
 
-#### Añadido
+#### Añadido (v0.2.0)
+
 - Diálogo GTK4 Python/PyGObject con estilo BlackHill y contraseña oculta.
 - Listener y sesión Polkit nativos en Rust conectados a Python/GTK4.
 - Integración de las API oficiales `PolkitAgentListener` y
@@ -190,7 +213,8 @@ y este proyecto sigue [Semantic Versioning](https://semver.org/lang/es/).
 - Pruebas simuladas de reintentos, cancelación, resultados tardíos y cola;
   pruebas de registro y cierre con D-Bus privado.
 
-#### Cambiado
+#### Cambiado (v0.2.0)
+
 - Rust gestiona la conexión con la API oficial de Polkit y las sesiones de
   autenticación; Python/PyGObject implementa toda la interfaz gráfica GTK4.
   Es la única ruta de ejecución; el paquete es 0.2.0. Antes de publicar se
@@ -202,15 +226,18 @@ y este proyecto sigue [Semantic Versioning](https://semver.org/lang/es/).
 - El instalador copia el binario Rust, el diálogo Python y los recursos GTK4.
 - Versiones de Cargo y del paquete Python actualizadas a 0.2.0.
 
-#### Eliminado
+#### Eliminado (v0.2.0)
+
 - Rutas anteriores de terminal, zbus y Python/PyQt6.
 
-#### Seguridad
+#### Seguridad (v0.2.0)
+
 - Las contraseñas no se escriben en los registros; cancelar el diálogo descarta
   el texto introducido.
 - El agente no modifica las políticas de Polkit ni PAM.
 
-#### En progreso
+#### En progreso en la versión 0.2.0
+
 - Una prueba con cuenta desechable informó de autorización real exitosa y se
   observó actividad del auxiliar; el contador de fallos estaba vacío antes y
   después. La cancelación real también se probó; falta probar la contraseña
@@ -224,10 +251,12 @@ y este proyecto sigue [Semantic Versioning](https://semver.org/lang/es/).
 - El validador del archivo de escritorio informa de que `OnlyShowIn=Qtile` no
   está registrado; queda por comprobar su compatibilidad.
 
-#### Planeado
+#### Planeado (v0.2.0)
+
 - Más pruebas de accesibilidad con teclado y lectores de pantalla.
 
-#### Hoja de ruta propuesta
+#### Hoja de ruta propuesta (v0.2.0)
+
 - **0.3.0:** Investigar la cancelación PAM y probar errores y cancelaciones con
   una cuenta desechable.
 - **0.4.0:** Mejorar la accesibilidad y validar con lectores de pantalla.
@@ -241,7 +270,8 @@ y este proyecto sigue [Semantic Versioning](https://semver.org/lang/es/).
 
 ### [v0.1.0] - 2024-11-28 - Lanzamiento inicial
 
-#### Añadido
+#### Añadido (v0.1.0)
+
 - Implementación inicial del agente Polkit en Rust.
 - Runtime asíncrono Tokio para gestionar autenticaciones.
 - Integración D-Bus mediante `zbus-polkit-agent`.
@@ -251,7 +281,8 @@ y este proyecto sigue [Semantic Versioning](https://semver.org/lang/es/).
 - Implementación Python con interfaz PyQt6.
 - Archivos de servicio systemd y archivo de escritorio.
 
-#### Funcionalidades
+#### Funcionalidades (v0.1.0)
+
 - Registro como agente de autenticación Polkit en D-Bus.
 - Recepción y procesamiento de solicitudes de autenticación.
 - Inicio de sesiones Polkit.
@@ -259,10 +290,12 @@ y este proyecto sigue [Semantic Versioning](https://semver.org/lang/es/).
 - Gestión y notificación de errores.
 - Cancelación desde el diálogo; la cancelación iniciada por Polkit sigue limitada.
 
-#### Seguridad
+#### Seguridad (v0.1.0)
+
 - Las contraseñas no se registran ni se muestran en la terminal.
 
-#### Limitaciones conocidas
+#### Limitaciones conocidas (v0.1.0)
+
 - El agente Rust usaba una interfaz de terminal; también existía una interfaz
   separada en Python/PyQt6.
 - Sin archivo de configuración ni caché de autenticación.
@@ -270,7 +303,8 @@ y este proyecto sigue [Semantic Versioning](https://semver.org/lang/es/).
 
 ### [v0.0.1] - 2024-11-24 - Inicio del proyecto
 
-#### Añadido
+#### Añadido (v0.0.1)
+
 - Estructura del proyecto y configuración inicial de Cargo.
 - Prototipo en Python.
 - Recursos `BlackHill.png` y `style.qss`.
