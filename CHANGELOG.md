@@ -47,9 +47,9 @@ and the project follows [Semantic Versioning](https://semver.org/).
   Python/PyGObject implements the entire GTK4 graphical interface. This is the
   only execution path; package version is 0.2.0. Real Polkit/PAM authorization
   and cancellation testing was performed before release
-- Future updates should preserve this simple architecture and avoid
-  modernization for its own sake, while allowing necessary fixes and security
-  updates
+- Keep the architecture simple, adding complexity only where reliable
+  communication between Rust and Python requires it. Avoid modernization for its
+  own sake while allowing necessary fixes and security updates
 - The installer deploys the Rust binary, Python prompt and GTK4 assets
 - Cargo and Python package versions updated to 0.2.0
 
@@ -195,9 +195,10 @@ y este proyecto sigue [Semantic Versioning](https://semver.org/lang/es/).
   autenticación; Python/PyGObject implementa toda la interfaz gráfica GTK4.
   Es la única ruta de ejecución; el paquete es 0.2.0. Antes de publicar se
   probaron la autorización y la cancelación reales de Polkit/PAM.
-- Las próximas actualizaciones deben conservar esta arquitectura sencilla y
-  evitar modernizaciones innecesarias, sin impedir correcciones ni
-  actualizaciones de seguridad necesarias.
+- Mantener sencilla la arquitectura y añadir complejidad solo donde sea
+  necesaria para una comunicación fiable entre Rust y Python. Evitar
+  modernizaciones innecesarias, sin impedir correcciones ni actualizaciones
+  de seguridad.
 - El instalador copia el binario Rust, el diálogo Python y los recursos GTK4.
 - Versiones de Cargo y del paquete Python actualizadas a 0.2.0.
 
