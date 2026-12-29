@@ -9,6 +9,16 @@ All notable changes to this project will be documented here.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and the project follows [Semantic Versioning](https://semver.org/).
 
+## [Unreleased] - v0.3.0
+
+### Added
+- Simulated cancellation tests after a failed attempt and at the second prompt
+  of a multi-step session. These tests do not start PAM.
+
+### In Progress
+- Real cancellation and failure accounting remain unvalidated; cancelling the
+  Polkit helper may still count as a PAM failure.
+
 ## [v0.2.0] - Unreleased
 
 ### Added
@@ -148,6 +158,16 @@ Todos los cambios notables en este proyecto serán documentados en este archivo.
 
 El formato está basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.0.0/),
 y este proyecto sigue [Semantic Versioning](https://semver.org/lang/es/).
+
+### [Sin publicar] - v0.3.0
+
+#### Añadido
+- Pruebas simuladas de cancelación tras un intento fallido y en la segunda
+  pregunta de una sesión de varios pasos. Estas pruebas no inician PAM.
+
+#### En progreso
+- La cancelación real y el conteo de fallos siguen sin validar; cancelar el
+  auxiliar de Polkit todavía podría registrarse como un fallo PAM.
 
 ### [v0.2.0] - Sin publicar
 

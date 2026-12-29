@@ -764,6 +764,96 @@ mod tests {
     }
 
     #[test]
+    fn cancellation_at_retry_prompt_does_not_send_another_response() {
+        let context = glib::MainContext::new();
+        let runtime = tokio::runtime::Runtime::new().unwrap();
+        let cancellable = gio::Cancellable::new();
+        let request = request(&cancellable);
+        let observed = Rc::new(Observed::default());
+        let session_state = observed.clone();
+        let result = context.block_on(conversation(
+            &request,
+            "test-user",
+            &cancellable,
+            move |attempt, events| FakeSession {
+                attempt,
+                events: events.clone(),
+                observed: session_state.clone(),
+                success: false,
+            },
+            |id, _prompt, events| {
+                let answer = (id == 1).then(|| "incorrect response".to_owned());
+                events.send(Event::Response(id, Ok(answer))).unwrap();
+                runtime.spawn(async {}).abort_handle().into()
+            },
+        ));
+        assert!(result.unwrap_err().matches(gio::IOErrorEnum::Cancelled));
+        assert_eq!(observed.started.get(), 2);
+        assert_eq!(observed.responses.get(), 1);
+        assert_eq!(observed.cancelled.get(), 1);
+    }
+
+    #[test]
+    fn cancellation_at_second_prompt_stops_multi_step_session() {
+        struct TwoPromptSession {
+            events: mpsc::UnboundedSender<Event>,
+            observed: Rc<Observed>,
+        }
+
+        impl AuthenticationSession for TwoPromptSession {
+            fn initiate(&self) {
+                self.observed.started.set(self.observed.started.get() + 1);
+                self.events
+                    .send(Event::Request(1, "First prompt".into(), false))
+                    .unwrap();
+            }
+
+            fn respond(&self, _answer: &str) {
+                self.observed
+                    .responses
+                    .set(self.observed.responses.get() + 1);
+                self.events
+                    .send(Event::Request(1, "Second prompt".into(), false))
+                    .unwrap();
+            }
+
+            fn cancel(&self) {
+                self.observed
+                    .cancelled
+                    .set(self.observed.cancelled.get() + 1);
+            }
+        }
+
+        let context = glib::MainContext::new();
+        let runtime = tokio::runtime::Runtime::new().unwrap();
+        let cancellable = gio::Cancellable::new();
+        let request = request(&cancellable);
+        let observed = Rc::new(Observed::default());
+        let session_state = observed.clone();
+        let prompts = Cell::new(0);
+        let result = context.block_on(conversation(
+            &request,
+            "test-user",
+            &cancellable,
+            move |_attempt, events| TwoPromptSession {
+                events: events.clone(),
+                observed: session_state.clone(),
+            },
+            |id, _prompt, events| {
+                prompts.set(prompts.get() + 1);
+                let answer = (prompts.get() == 1).then(|| "first response".to_owned());
+                events.send(Event::Response(id, Ok(answer))).unwrap();
+                runtime.spawn(async {}).abort_handle().into()
+            },
+        ));
+        assert!(result.unwrap_err().matches(gio::IOErrorEnum::Cancelled));
+        assert_eq!(prompts.get(), 2);
+        assert_eq!(observed.started.get(), 1);
+        assert_eq!(observed.responses.get(), 1);
+        assert_eq!(observed.cancelled.get(), 1);
+    }
+
+    #[test]
     fn successful_authentication_completes_without_retry() {
         let context = glib::MainContext::new();
         let runtime = tokio::runtime::Runtime::new().unwrap();

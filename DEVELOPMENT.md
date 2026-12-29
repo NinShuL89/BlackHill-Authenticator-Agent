@@ -36,6 +36,10 @@ cancellation, late results and queue behavior. A private D-Bus test covers
 registration, unsupported identities and SIGINT/SIGTERM shutdown without
 starting PAM. GTK tests use Xvfb.
 
+Additional simulated cases check cancellation at the retry prompt after a
+failed attempt and at the second prompt of a multi-step session. They verify
+that no further answer or retry is sent, but do not test PAM failure accounting.
+
 On 2026-12-13, a disposable account in a separate graphical session on the
 host used the staged release agent and a temporary Polkit `auth_self` test
 action. The user reported that the agent registered and authorization was
@@ -157,6 +161,11 @@ simuladas cubren reintentos,
 cancelación, resultados tardíos y la cola. Una prueba con D-Bus privado cubre
 registro, identidades no admitidas y cierre con SIGINT/SIGTERM sin iniciar PAM.
 Las pruebas GTK usan Xvfb.
+
+Otros casos simulados comprueban la cancelación en el diálogo de reintento tras
+un fallo y en la segunda pregunta de una sesión de varios pasos. Verifican que
+no se envíen más respuestas ni se inicie otro intento, pero no prueban el
+conteo de fallos PAM.
 
 El 2026-12-13 se usó una cuenta desechable en una sesión gráfica separada del
 anfitrión, con el agente release preparado y una acción Polkit temporal
